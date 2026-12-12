@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<script src="/shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fleet register</title>
+<meta name="robots" content="noindex,nofollow"><meta name="x-claude-search" content="A company fleet register that reads uploaded receipts and notices to fill in expenses, with fines, reports and a users register of who has access, for keeping track of vehicle registration, WOF or COF, road user charges and servicing due dates. It also logs vehicle expenses, breakdowns, drivers and fuel cards, staff vehicle sign out and sign in by phone, a delivery and collection job schedule with start and finish times, and weekly pre-trip checks. Clean white layout with bold transit-map colours.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b6470,#9aa4b2);--line:light-dark(#e3e6ea,#262c35);--card:light-dark(#f6f7f9,#161b22);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--blk:light-dark(#111418,#eef1f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute);font-size:12px}.stack td:empty{display:none}}
+.vpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px;margin:10px 0}
+.vbtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;background:var(--bg);color:inherit;border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:88px;font:inherit;cursor:pointer}
+.vbtn b{font-size:22px;letter-spacing:.5px}.vbtn.out{border-color:var(--amber)}.vbtn.mine{border-color:var(--blue);border-width:3px}.vbtn:disabled{opacity:.6;cursor:default}
+.paper{list-style:none;padding:0;margin:0}.paper li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.paper li .btn{flex:none}
+#topbar{background:var(--red);color:#fff;padding:8px 16px}
+#jobsBtn{background:transparent;color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 18px;font-weight:800;font-size:16px;min-height:44px;cursor:pointer}
+#tripBtn{background:#fff;color:#111;border:0;border-radius:999px;padding:10px 20px;font-weight:800;font-size:16px;min-height:44px;cursor:pointer}
+.yn{display:flex;gap:8px}.yn button{flex:1;min-height:44px;border:2px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}.yn button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tripnow{background:var(--card);border-radius:14px;padding:14px 18px;border-left:6px solid var(--blue);margin-bottom:16px}
+.job{display:block;width:100%;text-align:left;background:var(--card);color:inherit;border:0;border-left:6px solid var(--blue);border-radius:14px;padding:12px 16px;margin:0 0 10px;font:inherit}
+.jhead{display:block;width:100%;text-align:left;background:none;color:inherit;border:0;padding:0;font:inherit;cursor:pointer}
+.jdsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:12px 0}.jdsum .panel{margin:0;padding:12px}
+.jacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.jacts .btn{flex:1 1 110px;min-height:48px;font-size:16px}
+.job.coll{border-left-color:var(--amber)}.job.done{opacity:.65}.job b{font-size:18px}
+.jbig{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.jbig .btn{font-size:18px;min-height:52px;flex:1 1 200px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.thumbs a{display:flex;flex-direction:column;gap:2px;color:inherit;text-decoration:none}.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.sigpad{display:block;width:100%;height:200px;background:#fff;border:2px dashed var(--line);border-radius:12px;touch-action:none}
+.sigimg{display:block;max-width:320px;width:100%;background:#fff;border-radius:10px;border:1px solid var(--line)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}for(const e of document.querySelectorAll('input[name=phone]:not([type=tel])'))e.type='tel';for(const e of document.querySelectorAll('input[name=email]:not([data-m])')){e.type='email';e.dataset.m=1;e.autocapitalize='none';e.spellcheck=false;e.autocomplete='email'}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="topbar"><div style="max-width:1240px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span id="tripState" class="sm" style="color:inherit;opacity:.85">Vehicle sign out and in</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button id="jobsBtn">Deliveries and collections</button><button id="tripBtn">Sign out a vehicle</button></span></div></div>
+<header style="background:var(--blk);color:var(--bg);padding:22px 16px 0">
+<div style="max-width:1240px;margin:0 auto">
+<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between">
+<div><div class="brand" aria-label="Complete" style="display:inline-block;border-left:4px solid rgb(190,69,73);padding:0 0 0 12px;margin:0 0 10px;font-family:Arial,Helvetica,sans-serif;font-size:30px;line-height:34px;font-weight:700;letter-spacing:-.5px;color:var(--bg)">complete<span style="color:rgb(190,69,73)">.</span><div style="font-size:12px;line-height:16px;font-weight:400;letter-spacing:.5px;opacity:.75">construction · interiors · shopfitting · joinery</div></div>
+<h1 style="margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800">Fleet register</h1>
+<p id="sub" style="margin:6px 0 0;opacity:.75">Rego, WOF, RUC and servicing for every company vehicle</p></div>
+<div class="hbtns" style="display:flex;gap:8px;flex-wrap:wrap"><button id="scanBtn" hidden style="background:transparent;color:var(--bg);border:2px solid var(--bg);border-radius:999px;padding:9px 18px;font-weight:800;min-height:44px">Scan and upload a document</button><input type="file" id="scanFile" accept="image/*,application/pdf" hidden><button id="addBtn" style="background:var(--red);color:#fff;border:0;border-radius:999px;padding:11px 20px;font-weight:800;min-height:44px">+ Add vehicle</button></div>
+</div>
+<nav id="tabs" class="scroll" style="display:flex;gap:4px;margin-top:18px"></nav>
+</div>
+</header>
+<div id="line" style="height:8px;background:linear-gradient(90deg,var(--red) 0 20%,var(--blue) 20% 40%,var(--amber) 40% 60%,var(--green) 60% 80%,var(--mute) 80%)"></div>
+<main style="max-width:1240px;margin:0 auto;padding:20px 16px 60px">
+<p id="note" style="display:none;background:var(--card);border-left:6px solid var(--amber);padding:10px 14px;margin:0 0 16px"></p>
+<div id="view"><p style="color:var(--mute)">Loading your fleet…</p></div>
+</main>
+<div id="lock" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:30;overflow:auto;padding:16px"></div>
+<div id="drop" style="display:none;position:fixed;inset:0;background:rgba(10,92,255,.88);color:#fff;z-index:20;place-items:center;font-size:28px;font-weight:800;text-align:center;padding:20px">Drop a receipt, invoice, rego, WOF, RUC or fine notice<br>and Claude will fill it in</div>
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;overflow:auto;padding:16px"></div>
+<style>
+nav a{flex:none;color:var(--bg);text-decoration:none;padding:10px 16px;border-radius:10px 10px 0 0;font-weight:600;opacity:.7}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+h2{font-size:24px;margin:28px 0 12px;font-weight:800}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.pool{display:inline-block;background:#fff4d6;color:#7a5200;border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px}
+.bars li.sub{padding:0 0 6px;margin-top:-4px}.bars li.sub em{grid-column:2/4;font-style:normal;font-size:12px;color:var(--mute)}.bars{list-style:none;padding:0;margin:4px 0 8px}.bars li{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:6px 0}.bars div{background:var(--line);border-radius:4px;height:14px;overflow:hidden}.bars i{display:block;height:100%;border-radius:4px;min-width:2px}.cols{width:100%;height:auto;display:block}.cols .cv{font-size:10px;font-weight:700;fill:currentColor}.cols .cl{font-size:11px;fill:var(--mute)}
+.ckrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.ckrow .cknote{grid-column:1/3}.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:transparent;padding:8px 12px;font:inherit;font-weight:600;cursor:pointer;color:inherit}.seg button+button{border-left:1px solid var(--line)}.seg button.on.ok{background:#00a05a;color:#fff}.seg button.on.fault{background:#e6261f;color:#fff}.seg button.on.na{background:#5b6470;color:#fff}#printArea{display:none}@media print{body.printing>*:not(#printArea){display:none!important}body.printing #printArea{display:block!important}@page{size:A4;margin:1.5cm}}@media(max-width:600px){.ckrow{grid-template-columns:1fr}.seg button{flex:1}}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:16px}
+.panel{background:var(--card);border-radius:14px;padding:4px 18px 16px}.panel h2{font-size:20px;margin:16px 0 12px}
+.piewrap{position:relative;width:min(240px,100%);margin:0 auto}.pie{width:100%;height:auto;display:block}
+.pietot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}.pietot b{font-size:26px;font-weight:800}.pietot span{font-size:13px;color:var(--mute)}
+.legend{list-style:none;padding:0;margin:14px 0 0}.legend li{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.legend i{width:12px;height:12px;border-radius:3px;flex:none}.legend span{flex:1}.legend em{font-style:normal;color:var(--mute);min-width:40px;text-align:right}
+.att{list-style:none;padding:0;margin:0}.att li{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.att span{flex:1}.att em{font-style:normal;color:var(--mute);font-size:14px}
+.panel .tile{background:transparent;padding:0;border:0}
+.tile{background:var(--card);border-radius:14px;padding:14px 16px;border-top:6px solid var(--c,var(--blue))}
+.tile b{display:block;font-size:36px;line-height:1.1;font-weight:800}
+.tile span{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.over{background:var(--red)}.soon{background:var(--amber);color:#111}.ok{background:var(--green)}.na{background:var(--line);color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 12px}
+.btn{background:transparent;border:2px solid var(--line);border-radius:10px;padding:6px 12px;min-height:40px;font-weight:600}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.d{border-color:var(--red);color:var(--red)}
+.search{flex:1 1 220px;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.empty{background:var(--card);border-radius:14px;padding:22px;color:var(--mute)}
+.form{background:var(--bg);max-width:640px;margin:4vh auto;border-radius:16px;padding:20px;border-top:8px solid var(--blue)}
+.form h3{margin:0 0 14px;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.grid label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+.grid label.w{grid-column:1/-1}
+.grid input,.grid select,.grid textarea{padding:9px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+.bar{height:12px;border-radius:6px;background:var(--blue)}
+.cat{display:grid;grid-template-columns:8em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.cat i{font-style:normal;text-align:right;font-weight:700}
+.sm{font-size:13px;color:var(--mute)}
+.ai{background:color-mix(in srgb,var(--blue) 12%,var(--bg));border-left:6px solid var(--blue);padding:10px 14px;border-radius:8px;margin:0 0 14px}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px;border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.checks label{display:flex!important;gap:6px;align-items:center;color:var(--ink)!important;font-weight:400!important;min-height:32px}
+.checks input{min-height:0!important;width:20px;height:20px}
+.grid .fld{display:grid;gap:6px;font-size:14px;color:var(--mute);font-weight:600;grid-column:1/-1}.files{display:grid;gap:6px}.files a{color:var(--blue);font-weight:600}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}.thumbs img{height:90px;border-radius:8px;border:1px solid var(--line)}
+select.search{flex:0 1 220px}
+a.lk{color:var(--blue);font-weight:600;text-decoration:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+nav{scrollbar-width:none;-webkit-overflow-scrolling:touch}nav::-webkit-scrollbar{display:none}
+.grid input,.grid select,.grid textarea{width:100%}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+input[type=date]{-webkit-appearance:none;appearance:none}
+@media(pointer:coarse){.btn{min-height:44px;padding:8px 14px}.checks label{min-height:40px}nav a{padding:12px 16px}}
+@media(max-width:600px){
+header{padding:14px max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))!important}
+header h1{font-size:30px!important}
+#sub{font-size:14px}
+.hbtns{width:100%}.hbtns button{flex:1 1 140px;padding:10px 12px!important}
+main{padding:14px max(12px,env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important}
+h2{font-size:20px;margin:22px 0 10px}
+table{font-size:15px}
+.stack td{padding-inline-start:7.5em}.stack td::before{width:7em;margin-inline-start:-7.5em}
+.stack td[data-l=""]{padding-inline-start:0}.stack td[data-l=""]::before{display:none}
+.stack td .btn{margin:2px 0}
+.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:12px}.tile b{font-size:28px}.tile span{font-size:13px}
+.cat{grid-template-columns:6.5em minmax(0,1fr) 6.5em;gap:8px;font-size:13px}
+.row .search,.row select.search{flex:1 1 100%}
+.row .btn{flex:1 1 auto}
+#modal,#lock{padding:0!important}
+.form{margin:0;min-height:100%;max-width:none;border-radius:0;padding:16px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+.form>.row:last-child{position:sticky;bottom:0;background:var(--bg);margin:14px -14px 0!important;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:2}
+.form>.row:last-child .btn{flex:1 1 0}.form>.row:last-child #del{margin-left:0!important}
+.form h3{font-size:21px}
+.thumbs img{height:72px}
+#drop{display:none!important}
+}
+.pwrap{position:relative;display:block}.pwrap input{width:100%;padding-right:52px!important}.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;background:transparent;border:0;color:var(--mute);border-radius:8px;padding:0}.eye:hover{color:var(--ink)}
+@media(prefers-reduced-motion:no-preference){.tile,.btn{transition:transform .1s}.btn:active{transform:scale(.97)}}
+</style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const parseD=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const days=s=>{const d=parseD(s);if(!d)return null;const t=parseD(today());return Math.round((d-t)/864e5)};
+const fmtD=s=>{const d=parseD(s);return d?d.toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'}):''};
+const money=n=>'$'+(Number(n)||0).toLocaleString('en-NZ',{minimumFractionDigits:2,maximumFractionDigits:2});
+const km=n=>(Number(n)||0).toLocaleString('en-NZ')+' km';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+const S={
+vehicles:{one:'vehicle',title:'Vehicles',fields:[
+['plate','Plate','text',1],['make','Make and model','text'],['year','Year','number'],['type','Type','select',0,['Car','Ute','Van','Truck (light)','Truck (heavy)','Trailer','Other']],
+['fuel','Fuel','select',0,['Diesel','Petrol','Hybrid','Electric','Plug-in hybrid']],['use','Vehicle use','select',1,['Company vehicle','Pool vehicle']],['driver','Assigned driver','driver'],['card','Fuel card','card'],
+['odo','Current odometer (km)','number'],['odoDate','Odometer read on','date'],
+['rego','Rego expires','date'],['wof','WOF / COF expires','date'],['wofOdo','Odometer at last WOF / COF (km)','number'],['rucFrom','RUC licence bought from (km)','number'],['rucTo','RUC licence paid to (km)','number'],
+['svcDate','Next service date','date'],['svcKm','Next service at (km)','number'],['svcEvery','Service interval (km)','number'],
+['insurer','Insurer and policy','text'],['vin','VIN','text'],['notes','Notes','area'],['docs','Documents','docs']]},
+drivers:{one:'driver',title:'Drivers',fields:[['name','Name','text',1],['phone','Phone','text'],['email','Email','text'],['vehicle','Assigned company vehicle','vehicle'],['card','Fuel card','card'],['licPhoto','Photo of current licence (front and back)','docs'],['licClasses','Licence classes held','checks',0,['1 Car','2 Medium rigid','3 Medium combination','4 Heavy rigid','5 Heavy combination','6 Motorcycle']],['manual','I can drive a manual vehicle','check'],['licStage','Licence stage','select',0,['Full','Restricted','Learner']],['licExp','Licence expires','date'],['uid','Linked app user','member'],['status','Status','select',0,['Active','Inactive']],['notes','Notes','area']]},
+cards:{one:'fuel card',title:'Fuel cards',fields:[['provider','Provider','select',1,['Z','BP','Mobil','Waitomo','Gull','Caltex','Other']],['last4','Card number (last 4 only)','text'],['use','Card use','select',1,['Assigned to a driver','Pool card']],['driver','Assigned driver','driver'],['vehicle','Linked vehicle','vehicle'],['expiry','Card expires','date'],['limit','Monthly limit ($)','number'],['status','Status','select',0,['Active','Lost / stolen','Cancelled']],['notes','Notes','area']]},
+expenses:{one:'expense',title:'Expenses',fields:[['date','Date','date',1],['vehicle','Vehicle','vehicle',1],['cat','Category','select',1,['Fuel','Service','Repairs','Tyres','Rego','WOF / COF','RUC','Insurance','Parts','Cleaning','Tolls / parking','Other']],['amount','Amount incl GST ($)','number',1],['supplier','Supplier','text'],['odo','Odometer (km)','number'],['ref','Invoice / ref','text'],['notes','Notes','area'],['docs','Receipts and documents','docs']]},
+breakdowns:{one:'breakdown',title:'Breakdowns',fields:[['date','Date','date',1],['vehicle','Vehicle','vehicle',1],['driver','Driver','driver'],['where','Location','text'],['what','What happened','area',1],['action','Fix / who attended','area'],['cost','Cost ($)','number'],['downDays','Days off the road','number'],['status','Status','select',0,['Open','Fixed']],['docs','Photos and documents','docs']]},
+fines:{one:'fine',title:'Fines and tickets',fields:[['date','Date of offence','date',1],['vehicle','Vehicle','vehicle',1],['driver','Driver at the time','driver'],['type','Type','select',1,['Speed camera','Red light camera','Parking','Toll','Police infringement','Overweight / RUC','Other']],['notice','Notice number','text'],['issuer','Issued by','text'],['offence','Offence and place','area'],['amount','Amount ($)','number'],['due','Pay by','date'],['status','Status','select',1,['Unpaid','Paid','Driver nominated','Disputed','Waived']],['paidBy','Paid by','select',0,['Company','Driver','Company, recovered from driver']],['docs','Notice and receipts','docs'],['notes','Notes','area']]}
+};
+const TABS=[['jobs','Job schedule'],['jobsdone','Completed jobs'],['home','Dashboard'],['trips','Sign in/out'],['dash','Due dates'],['vehicles','Vehicles'],['expenses','Expenses'],['breakdowns','Breakdowns'],['drivers','Drivers'],['fines','Fines'],['checks','Weekly checks'],['cards','Fuel cards'],['reports','Reports'],['users','Users']];
+const U={members:[],access:[],invites:[],tmpl:null};let mcp=null,mcpOk=false,usr=null,me=null,admin=false,P={},myAccess=null;
+const D={vehicles:[],drivers:[],cards:[],expenses:[],breakdowns:[],fines:[],checks:[],checkfiles:[],trips:[],jobs:[]};let assets=null,sample=null,ctl=null;const FILES={};
+let db=null,mode='local',q='',editing=null,delArm=null;
+
+const vName=id=>{const v=D.vehicles.find(x=>x.id===id);return v?v.plate+(v.make?' · '+v.make:''):''};
+const dName=id=>D.drivers.find(x=>x.id===id)?.name||'';
+const cName=id=>{const c=D.cards.find(x=>x.id===id);return c?c.provider+(c.last4?' ••'+c.last4:''):''};
+const needsRUC=v=>['Diesel','Electric','Plug-in hybrid'].includes(v.fuel)||/heavy/i.test(v.type||'');
+
+function stD(s,soon=30){const n=days(s);if(n==null)return['na','Not set',null];if(n<0)return['over',-n+' days overdue',n];if(n<=soon)return['soon','In '+n+' day'+(n==1?'':'s'),n];return['ok','In '+n+' days',n]}
+function stK(to,odo,soon=1000){if(!to)return['na','Not set',null];if(!odo)return['na','Add odometer',null];const n=Number(to)-Number(odo);if(n<0)return['over',km(-n)+' over',n];if(n<=soon)return['soon',km(n)+' left',n];return['ok',km(n)+' left',n]}
+const pill=s=>'<span class="pill '+s[0]+'">'+esc(s[1])+'</span>';
+function svcSt(v){const a=stD(v.svcDate),b=stK(v.svcKm,v.odo);const r={over:3,soon:2,ok:1,na:0};return r[b[0]]>r[a[0]]?b:a}
+
+function dueItems(){const out=[];for(const v of D.vehicles){
+const add=(what,s,when)=>out.push({v,what,s,when});
+add('Rego',stD(v.rego),fmtD(v.rego));add(/heavy/i.test(v.type||'')?'COF':'WOF',stD(v.wof),fmtD(v.wof));
+if(needsRUC(v)||v.rucTo)add('Road user charges',stK(v.rucTo,v.odo),v.rucTo?'paid to '+km(v.rucTo):'');
+const s=svcSt(v);add('Service',s,[fmtD(v.svcDate),v.svcKm?'at '+km(v.svcKm):''].filter(Boolean).join(' or '));}
+for(const d of D.drivers)if(d.licExp&&d.status!=='Inactive'){const s=stD(d.licExp,60);out.push({d,what:'Driver licence',s,when:fmtD(d.licExp)})}
+for(const f of D.fines)if(f.due&&f.status==='Unpaid'){const s=stD(f.due,14);const v=D.vehicles.find(x=>x.id===f.vehicle);out.push({f,v2:v,what:'Fine to pay',s,when:fmtD(f.due)+(f.amount?' · '+money(f.amount):'')})}
+for(const c of D.cards)if(c.expiry&&c.status==='Active'||c.expiry&&!c.status){const s=stD(c.expiry,30);out.push({c,what:'Fuel card',s,when:fmtD(c.expiry)})}
+return out}
+
+function tabs(){const h=location.hash.slice(1)||'home';$('#tabs').innerHTML=TABS.map(([k,l])=>'<a href="#'+k+'" class="'+(k===h?'on':'')+'">'+l+'</a>').join('');requestAnimationFrame(()=>{const a=$('#tabs .on'),n=$('#tabs');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2});
+$('#addBtn').textContent=h==='users'?'+ Add user':'+ Add '+(S[h]?S[h].one:'vehicle');$('#addBtn').dataset.k=h==='users'?'invite':S[h]?h:'vehicles';$('#addBtn').style.display=(h==='users'&&!admin)||h==='reports'||h==='jobsdone'?'none':''}
+
+function render(){const h=location.hash.slice(1)||'home';tabs();tripBtn();
+if(myAccess&&myAccess.status==='Disabled'&&!admin){$('#view').innerHTML='<div class="empty">Your access to the fleet register has been turned off. Speak to the person who manages it.</div>';return}
+if(h==='users')return users();if(h==='reports')return reports();if(h==='dash')return dash();if(h==='home')return home();if(h==='checks')return chkDraft?void 0:checks();if(h==='trips')return tripDraft?void 0:trips();if(h==='jobs')return jobView?void 0:jobs();if(h==='jobsdone')return jobView?void 0:jobsDone();if(S[h])return list(h);location.hash=''}
+
+const PAL=['#e6261f','#0a5cff','#ffb400','#00a05a','#7a3cff','#00a3b4','#ff6a00','#c2185b','#5b6470','#8bc34a'];
+function odoReads(v){const lg=[...(v.odoLog||[])];if(!lg.length&&v.odo!=null&&v.odo!=='')lg.push({d:v.odoDate||'',km:+v.odo});return lg.filter(x=>x.d&&!isNaN(+x.km)).sort((a,b)=>a.d.localeCompare(b.d))}
+function kmMonth(v,ym){const rd=odoReads(v),st=ym+'-01';const before=rd.filter(x=>x.d<st),inM=rd.filter(x=>x.d.startsWith(ym));if(!inM.length)return 0;const base=before.length?before[before.length-1].km:inM[0].km;return Math.max(0,inM[inM.length-1].km-base)}
+function pie(parts){const tot=parts.reduce((a,p)=>a+p.n,0);if(!tot)return'';let a=-Math.PI/2,out='';const R=90,C=100;
+if(parts.filter(p=>p.n>0).length===1){const p=parts.find(p=>p.n>0);return '<svg viewBox="0 0 200 200" class="pie" role="img" aria-label="Kilometres this month"><circle cx="100" cy="100" r="90" fill="'+p.c+'"/><circle cx="100" cy="100" r="48" fill="var(--card)"/></svg>'}
+for(const p of parts){if(!p.n)continue;const b=a+p.n/tot*2*Math.PI,l=b-a>Math.PI?1:0;out+='<path d="M'+C+' '+C+' L'+(C+R*Math.cos(a)).toFixed(2)+' '+(C+R*Math.sin(a)).toFixed(2)+' A'+R+' '+R+' 0 '+l+' 1 '+(C+R*Math.cos(b)).toFixed(2)+' '+(C+R*Math.sin(b)).toFixed(2)+' Z" fill="'+p.c+'" stroke="var(--card)" stroke-width="2"><title>'+esc(p.l)+': '+p.n.toLocaleString('en-NZ')+' km</title></path>';a=b}
+return '<svg viewBox="0 0 200 200" class="pie" role="img" aria-label="Kilometres this month">'+out+'<circle cx="100" cy="100" r="48" fill="var(--card)"/></svg>'}
+function home(){const now=new Date(),ym=now.getFullYear()+'-'+pad(now.getMonth()+1),mon=now.toLocaleString('en-NZ',{month:'long',year:'numeric'});
+const it=dueItems(),over=it.filter(x=>x.s[0]==='over'),soon=it.filter(x=>x.s[0]==='soon');
+let km=sortV().map(v=>({v,n:kmMonth(v,ym)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n),fb=false;if(!km.length){fb=true;km=sortV().map(v=>{const o=+v.odo;if(!v.odo&&v.odo!==0)return{v,n:0};if(v.wofOdo!==''&&v.wofOdo!=null&&o>=+v.wofOdo)return{v,n:o-v.wofOdo,b:'since WOF'};if(v.rucFrom!==''&&v.rucFrom!=null&&o>=+v.rucFrom)return{v,n:o-v.rucFrom,b:'since RUC bought'};return{v,n:0}}).filter(x=>x.n>0).sort((a,b)=>b.n-a.n)}const totKm=km.reduce((a,x)=>a+x.n,0);
+const parts=km.slice(0,9).map((x,i)=>({l:x.v.plate+(x.b?' ('+x.b+')':''),n:x.n,c:PAL[i]}));if(km.length>9)parts.push({l:'Other vehicles',n:km.slice(9).reduce((a,x)=>a+x.n,0),c:PAL[9]});
+const ex=D.expenses.filter(e=>(e.date||'').startsWith(ym)),spend=ex.reduce((a,e)=>a+(+e.amount||0),0);
+const unpaid=D.fines.filter(f=>f.status==='Unpaid'),open=D.breakdowns.filter(b=>b.status!=='Fixed').length;
+let h='<div class="tiles">'+[[D.vehicles.length,'Vehicles','var(--blue)'],[over.length,'Overdue','var(--red)'],[soon.length,'Due in the next 30 days','var(--amber)'],[fb?'—':totKm.toLocaleString('en-NZ')+' km','Driven in '+mon,'var(--green)'],[money(spend),'Spent in '+mon,'var(--green)'],[unpaid.length,'Unpaid fines','var(--red)'],[open,'Open breakdowns','var(--mute)']]
+.map(([n,l,c])=>'<div class="tile" style="--c:'+c+'"><b>'+esc(n)+'</b><span>'+l+'</span></div>').join('')+'</div>';
+h+='<div class="dgrid"><section class="panel"><h2>'+(fb&&km.length?'Kilometres since last WOF or RUC':'Kilometres in '+esc(mon))+'</h2>';
+h+=parts.length?'<div class="piewrap">'+pie(parts)+'<div class="pietot"><b>'+totKm.toLocaleString('en-NZ')+'</b><span>km</span></div></div><ul class="legend">'+parts.map(p=>'<li><i style="background:'+p.c+'"></i><span>'+esc(p.l)+'</span><b>'+p.n.toLocaleString('en-NZ')+' km</b><em>'+Math.round(p.n/totKm*100)+'%</em></li>').join('')+'</ul>'
+:'<div class="empty">No kilometres to show yet. Enter each vehicle\'s current odometer and its odometer at the last WOF, or where its RUC licence started, to see the split here.</div>';
+h+='<p class="sm">'+(fb?(km.length?'No odometer readings logged for '+esc(mon)+' yet, so this shows kilometres since each vehicle\'s last WOF, or since its RUC licence was bought. It switches to this month\'s kilometres once readings are logged.':'Once odometer readings are logged this month, the chart shows each vehicle\'s kilometres for '+esc(mon)+'.'):'Worked out from the odometer readings entered in the app: the last reading this month less the last reading before the month started.')+'</p></section>';
+h+='<section class="panel"><h2>Needs attention</h2>';const act=[...over,...soon].sort((a,b)=>(a.s[0]===b.s[0]?0:a.s[0]==='over'?-1:1)||(a.s[2]??0)-(b.s[2]??0));
+h+=act.length?'<ul class="att">'+act.slice(0,6).map(x=>'<li>'+pill(x.s)+'<span><b>'+x.what+'</b> '+esc(x.v?x.v.plate:x.d?x.d.name:x.f?(x.v2?x.v2.plate:''):cName(x.c.id))+'</span><em>'+esc(x.when)+'</em></li>').join('')+'</ul>'+(act.length>6?'<p class="sm">'+(act.length-6)+' more on the Due dates tab.</p>':'')+'<a class="btn" href="#dash" style="display:inline-block;margin-top:8px;text-decoration:none">Open due dates</a>'
+:'<div class="empty">Nothing is overdue or due in the next 30 days.</div>';
+h+='</section><section class="panel"><h2>Spending in '+esc(mon)+'</h2>'+(ex.length?expSummary(ex):'<div class="empty">No expenses recorded this month.</div>')+'</section>'+spendCharts()+'</div>';
+if(!D.vehicles.length)h+='<div class="empty" style="margin-top:16px">Add your first vehicle to get started.<div class="row" style="margin-top:12px"><button class="btn p" data-add="vehicles">Add a vehicle</button></div></div>';
+$('#view').innerHTML=h}
+
+function spendCharts(){const now=new Date(),ms=[];for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({k:d.getFullYear()+'-'+pad(d.getMonth()+1),l:d.toLocaleString('en-NZ',{month:'short'}),n:0})}
+const from=ms[0].k,ex=D.expenses.filter(e=>(e.date||'').slice(0,7)>=from);for(const e of ex){const m=ms.find(x=>x.k===(e.date||'').slice(0,7));if(m)m.n+=+e.amount||0}
+const tot=ex.reduce((a,e)=>a+(+e.amount||0),0),byV=sortV().map(v=>({v,n:ex.filter(e=>e.vehicle===v.id).reduce((a,e)=>a+(+e.amount||0),0)})).sort((a,b)=>b.n-a.n),mx=Math.max(1,...byV.map(x=>x.n));
+let h='<section class="panel"><h2>Spending by vehicle, last 12 months</h2>';
+h+=byV.length?'<ul class="bars">'+byV.map((x,i)=>'<li><span>'+esc(x.v.plate)+'</span><div><i style="width:'+(x.n/mx*100).toFixed(1)+'%;background:'+PAL[i%PAL.length]+'"></i></div><b>'+money(x.n)+'</b></li>').join('')+'</ul><p class="sm">'+money(tot)+' in total across '+ex.length+' expense'+(ex.length==1?'':'s')+'.</p>':'<div class="empty">Add a vehicle to see its spending here.</div>';
+h+='</section><section class="panel"><h2>Spending by month</h2>';
+const mm=Math.max(1,...ms.map(m=>m.n)),W=360,H=170,bw=W/12;
+h+=tot?'<svg class="cols" viewBox="0 0 '+W+' '+(H+22)+'" role="img" aria-label="Spending by month">'+ms.map((m,i)=>{const bh=m.n/mm*(H-24);return(m.n?'<rect x="'+(i*bw+4)+'" y="'+(H-bh)+'" width="'+(bw-8)+'" height="'+bh+'" rx="3" fill="#0a5cff"><title>'+esc(m.l)+': '+esc(money(m.n))+'</title></rect><text x="'+(i*bw+bw/2)+'" y="'+(H-bh-6)+'" text-anchor="middle" class="cv">$'+Math.round(m.n).toLocaleString('en-NZ')+'</text>':'')+'<text x="'+(i*bw+bw/2)+'" y="'+(H+16)+'" text-anchor="middle" class="cl">'+esc(m.l)+'</text>'}).join('')+'<line x1="0" x2="'+W+'" y1="'+H+'" y2="'+H+'" stroke="currentColor" opacity=".25"/></svg>':'<div class="empty">No expenses in the last 12 months yet.</div>';
+h+='</section>';
+const fromD=from+'-01',kmY=v=>{const rd=odoReads(v),bef=rd.filter(x=>x.d<fromD),inW=rd.filter(x=>x.d>=fromD);if(!inW.length)return 0;const base=bef.length?bef[bef.length-1].km:inW[0].km;return Math.max(0,inW[inW.length-1].km-base)};
+const fu=sortV().map(v=>{const f=ex.filter(e=>e.vehicle===v.id&&e.cat==='Fuel').reduce((a,e)=>a+(+e.amount||0),0),k=kmY(v);return{v,f,k,r:k&&f?f/k:0}}).sort((a,b)=>b.r-a.r),fm=Math.max(0,...fu.map(x=>x.r));
+h+='<section class="panel"><h2>Km / fuel spend by vehicle</h2>';
+h+=fu.length?'<ul class="bars">'+fu.map((x,i)=>'<li><span>'+esc(x.v.plate)+'</span><div><i style="width:'+(fm?(x.r/fm*100).toFixed(1):0)+'%;background:'+PAL[i%PAL.length]+'"></i></div><b>'+(x.r?'$'+x.r.toFixed(2)+'/km':'—')+'</b></li><li class="sub"><span></span><em>'+x.k.toLocaleString('en-NZ')+' km · '+money(x.f)+' fuel</em></li>').join('')+'</ul>':'<div class="empty">Add a vehicle to see this.</div>';
+h+='<p class="sm">Fuel spend divided by kilometres driven over the last 12 months. It needs fuel expenses and odometer readings for each vehicle.</p></section>';
+const ru=sortV().map(v=>({v,n:ex.filter(e=>e.vehicle===v.id&&e.cat==='RUC').reduce((a,e)=>a+(+e.amount||0),0),left:v.rucTo!==''&&v.rucTo!=null&&v.odo!==''&&v.odo!=null?(+v.rucTo)-(+v.odo):null})).sort((a,b)=>b.n-a.n),rm=Math.max(0,...ru.map(x=>x.n));
+h+='<section class="panel"><h2>RUC by vehicle</h2>';
+h+=ru.length?'<ul class="bars">'+ru.map((x,i)=>'<li><span>'+esc(x.v.plate)+'</span><div><i style="width:'+(rm?(x.n/rm*100).toFixed(1):0)+'%;background:'+PAL[i%PAL.length]+'"></i></div><b>'+money(x.n)+'</b></li><li class="sub"><span></span><em>'+(x.left==null?'RUC licence km not entered':x.left<0?Math.abs(x.left).toLocaleString('en-NZ')+' km over the RUC licence':x.left.toLocaleString('en-NZ')+' km left on the RUC licence')+'</em></li>').join('')+'</ul>':'<div class="empty">Add a vehicle to see this.</div>';
+h+='<p class="sm">RUC bought for each vehicle over the last 12 months, with the kilometres left on its current licence.</p></section>';
+return h}
+
+const CHK={vehicle:{title:'Van pre-trip check',sub:'MFJ244 · MFJ245 · MFY473 · VW T6 light vans, Class 1 licence',groups:[
+['Walk-around: outside',['Tyres: tread at least 1.5 mm across ¾ of the tread, no cuts or bulges','Tyre pressures look right (gauge check weekly), spare present','Wheel nuts: none missing, no damage to wheels','Lights: head, park, indicators, brake, reverse, plate lamp','Mirrors, windscreen and windows clean, no cracks in the driver\'s view','No leaks under the van: diesel, oil, coolant','Body and doors: sliding and rear doors latch, new dents or scratches reported','Labels displayed: rego, WoF, RUC; number plates clean']],
+['Under the bonnet',['Engine oil level','Coolant level (engine cold)','Brake fluid level','Washer fluid topped up','AdBlue (if fitted) and diesel: enough for the day']],
+['In the cab, engine running',['No warning lights on the dash (engine, ABS, airbag, DPF, glow plug)','Brakes and handbrake work; van holds on the handbrake','Steering, horn, wipers, washers and speedo work','Seatbelts work; cab tidy, nothing loose near the pedals']],
+['Load and safety gear',['Load secure in the back, strapped or behind the bulkhead, not over the load limit','Fire extinguisher (if carried), first aid kit and hi-vis on board','Fuel card, logbook or trip sheet, and keys returned per the sign-out register']]],
+comp:[['rego','Rego label expires','date'],['wof','WoF label expires','date'],['rucTo','RUC licence end (odometer km)','number'],['svc','Next service due (km or date)','text']]},
+truck:{title:'Truck pre-trip check',sub:'PBR814 · Isuzu Forward · Class 2 licence required',groups:[
+['Walk-around: outside',['Tyres: tread at least 1.5 mm, no cuts, bulges or exposed cords','Tyre pressures (including inner duals): kick or gauge check, valve caps on','Wheel nuts: none missing or loose, no rust streaks, nut indicators lined up','Hubodometer fitted, not damaged, turning (LH non-lifting axle)','Lights: head, park, indicators, brake, reverse, marker and plate lamps, beacons','Mirrors, windscreen and windows clean, no cracks in the driver\'s view','No leaks under the truck: diesel, oil, coolant, hydraulic or air','Body, deck, tailgate or curtains, steps and grab handles secure, no loose panels','Labels displayed: rego, CoF, RUC; CoL in the cab; number plates clean']],
+['Engine bay and fluids',['Engine oil level','Coolant level (engine cold)','Brake or clutch fluid, power steering fluid','Drive belts and hoses: no cracks, fraying or leaks','Diesel: enough for the day, cap secure; AdBlue topped up if fitted']],
+['In the cab, engine running',['No warning lights on the dash (engine, ABS, DPD, brake, oil)','Air pressure builds normally if air-assisted, no audible leaks','Service brake and park brake work; truck holds on the park brake','Steering: no excess free play or noises; horn works','Wipers and washers work; gauges and speedo working','Seatbelts work; cab tidy, nothing loose that can roll under the pedals']],
+['Load and safety gear',['Load secure: straps, chains or gates in good condition, nothing overhanging unflagged','Fire extinguisher, first aid kit, hi-vis, wheel chocks and warning triangle on board','Driver fit to drive (rested, no alcohol or drugs); logbook up to date if required']]],
+comp:[['rego','Rego label expires','date'],['wof','CoF label expires','date'],['rucTo','RUC licence end (hubodometer km)','number'],['hubo','Hubodometer serial no.','text'],['svc','Next service due (km or date)','text']]}};
+const STOP=/brake|steer|tyre|light|leak|warning|wheel nut/i;
+const PAPER=[['Van check sheet','MFJ244, MFJ245, MFY473 · weekly pre-trip and monthly checks · 2 pages','van-check-sheet-MFJ244-MFJ245-MFY473.pdf','0a73297b1d08b68aeb7fa6972a344b92'],
+['Truck check sheet','PBR814 · weekly pre-trip and monthly checks · 2 pages','truck-check-sheet-PBR814.pdf','61a1772a287386d4c9547787f2212eac'],
+['Sign-out register: cover','The company vehicles and how to use the register · 1 page','sign-out-register-cover.pdf','4b757849d2d9685b13c40f874fbd7d6e'],
+['Sign-out register: MFJ244','VW T6 van · 1 page','sign-out-register-MFJ244.pdf','63bc7bff9be2455e568d9551b820b80b'],
+['Sign-out register: MFJ245','VW T6 van · 1 page','sign-out-register-MFJ245.pdf','3b5bc4d7d9f1c1a85a45df50d4381076'],
+['Sign-out register: MFY473','VW T6 van · 1 page','sign-out-register-MFY473.pdf','0c386307c2587b1ca05fd905574dd667'],
+['Sign-out register: PBR814','Isuzu Forward truck · 1 page','sign-out-register-PBR814.pdf','ed84f03ca0539025a4a4524d4e291ead'],
+['Sign-out register: blank','For any other vehicle · 1 page','sign-out-register-blank.pdf','dd6c7040794705c3cfbb8bed98f9b6b1'],
+['All sheets in one file','Every page above · 10 pages','all-vehicle-check-sheets.pdf','500f4a6e2b33c9492526c90da9396718']];
+async function getDl(){try{return window.claude&&await window.claude.use('downloads')}catch(e){return null}}
+async function paperDl(i,b){const P0=PAPER[i],t=b.textContent;const dl=await getDl();if(!dl){b.textContent='Not available here';setTimeout(()=>b.textContent=t,3000);return}
+b.textContent='Getting file…';try{const r=await fetch('/_blob/'+P0[3]);if(!r.ok)throw new Error('HTTP '+r.status);const bl=await r.blob();await dl.save({filename:P0[2],data:bl});b.textContent='Saved'}catch(e){b.textContent=e&&e.code==='declined'?t:'Could not save'}setTimeout(()=>b.textContent=t,3000)}
+const chkItems=t=>CHK[t].groups.flatMap(g=>g[1]);
+const chkKind=v=>v&&/^Truck/.test(v.type||'')?'truck':'vehicle';
+const chkFaults=c=>Object.values(c.res||{}).filter(x=>x==='fault').length;
+function chkDoc(t,c){const v=c?D.vehicles.find(x=>x.id===c.vehicle):null,L=CHK[t];let i=0;
+const cell=(k,on)=>'<td style="text-align:center;width:46px;border:1px solid #999">'+(c?(c.res&&c.res[k]===on?'&#10004;':''):'&#9744;')+'</td>';
+return '<div style="font-family:Arial,Helvetica,sans-serif;color:#000;font-size:12px"><div style="border-left:4px solid rgb(190,69,73);padding-left:10px;margin-bottom:10px"><div style="font-size:22px;font-weight:700">complete<span style="color:rgb(190,69,73)">.</span></div><div style="font-size:10px;color:#555">construction · interiors · shopfitting · joinery</div></div>'
++'<h1 style="font-size:20px;margin:6px 0 2px">'+L.title+'</h1><div style="color:#555;margin-bottom:10px">'+L.sub+'. Do this check once a week and report any fault to the fleet manager straight away.</div>'
++'<table style="width:100%;border-collapse:collapse;margin-bottom:10px">'+[['Vehicle / plate',v?esc(v.plate+(v.make?' · '+v.make:'')):''],['Driver',c?esc(dName(c.driver)||c.driverName||''):''],['Date',c?esc(fmtD(c.date)):''],['Odometer / hubodometer (km)',c&&c.odo?esc((+c.odo).toLocaleString('en-NZ')):'']].map(([a,b])=>'<tr><td style="border:1px solid #999;padding:6px;width:38%;font-weight:700">'+a+'</td><td style="border:1px solid #999;padding:6px;height:16px">'+b+'</td></tr>').join('')+'</table>'
++(c&&c.comp&&Object.keys(c.comp).some(k=>c.comp[k])?'<table style="width:100%;border-collapse:collapse;margin-bottom:10px">'+(L.comp||[]).filter(f=>c.comp[f[0]]).map(f=>'<tr><td style="border:1px solid #999;padding:6px;width:38%;font-weight:700">'+esc(f[1])+'</td><td style="border:1px solid #999;padding:6px">'+esc(f[2]==='date'?fmtD(c.comp[f[0]]):c.comp[f[0]])+'</td></tr>').join('')+'</table>':'')+'<table style="width:100%;border-collapse:collapse">'+L.groups.map(g=>'<tr><th style="text-align:left;background:#eee;border:1px solid #999;padding:5px">'+g[0]+'</th><th style="background:#eee;border:1px solid #999">OK</th><th style="background:#eee;border:1px solid #999">Fault</th><th style="background:#eee;border:1px solid #999">N/A</th></tr>'+g[1].map(it=>{const k='i'+(i++);return '<tr><td style="border:1px solid #999;padding:5px">'+esc(it)+(c&&c.notes&&c.notes[k]?'<div style="color:#b00">'+esc(c.notes[k])+'</div>':'')+'</td>'+cell(k,'ok')+cell(k,'fault')+cell(k,'na')+'</tr>'}).join('')).join('')+'</table>'
++'<div style="margin-top:12px;font-weight:700">Faults and comments</div><div style="border:1px solid #999;min-height:70px;padding:6px">'+(c?esc(c.comment||''):'')+'</div>'
++'<table style="width:100%;margin-top:16px"><tr><td style="width:50%">Checked by: '+(c?esc(c.by||''):'______________________')+'</td><td>Date: '+(c?esc(fmtD(c.date)):'______________')+'</td></tr></table></div>'}
+function chkPrint(html){if(!$('#printArea')){const p=document.createElement('div');p.id='printArea';document.body.appendChild(p)}$('#printArea').innerHTML=html;document.body.classList.add('printing');setTimeout(()=>{window.print();setTimeout(()=>{document.body.classList.remove('printing');$('#printArea').innerHTML=''},500)},50)}
+async function chkDownload(html,name){const doc='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(name)+'</title><style>@page{size:A4;margin:1.5cm}body{margin:20px;max-width:800px}@media print{body{margin:0}.np{display:none}}</style></head><body><p class="np" style="font-family:Arial;color:#555">To print: open this file and press Ctrl+P (or Cmd+P on a Mac).</p>'+html+'</body></html>';
+let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
+if(!dl)return note('Downloads are not available in this view.');
+try{await dl.save({filename:name.replace(/[\\/:*?"<>|]/g,'-')+'.html',data:doc})}catch(e){if(e&&e.code==='declined')return;note('The file could not be saved'+(e&&e.message?': '+e.message:'.'))}}
+let chkDraft=null;
+function checks(){const rows=[...D.checks].sort((a,b)=>(b.date||'').localeCompare(a.date||''));const wk=new Date(Date.now()-7*864e5),wks=wk.getFullYear()+'-'+pad(wk.getMonth()+1)+'-'+pad(wk.getDate());
+const due=sortV().filter(v=>!D.checks.some(c=>c.vehicle===v.id&&(c.date||'')>=wks));
+let h='<h2>Weekly checks</h2><section class="panel" style="border-top:6px solid var(--blue)"><h2>Do a pre-trip check on your phone</h2><p class="sm">Tap the vehicle you are driving. The van and truck lists match the paper check sheets.</p><div class="vpick">'+sortV().map(v=>'<button class="vbtn" data-ckveh="'+esc(v.id)+'"><b>'+esc(v.plate)+'</b><span>'+esc([v.make,v.type].filter(Boolean).join(' · '))+'</span><span class="sm">'+esc(CHK[chkKind(v)].title)+'</span></button>').join('')+'</div>'+(D.vehicles.length?'':'<div class="empty">Add a vehicle first.</div>')+'</section>';
+h+='<section class="panel" style="margin-top:16px"><h2>Paper forms</h2><p class="sm">Each form downloads as its own PDF, ready to print.</p><ul class="paper">'+PAPER.map((x,i)=>'<li><div><b>'+esc(x[0])+'</b><div class="sm">'+esc(x[1])+'</div></div><button class="btn" data-paper="'+i+'">Download PDF</button></li>').join('')+'</ul></section>';
+h+='<h2>Not checked in the last 7 days</h2>'+(due.length?'<p>'+due.map(v=>'<span class="pool" style="margin:0 6px 6px 0;display:inline-block">'+esc(v.plate)+'</span>').join('')+'</p>':'<div class="empty">Every vehicle has had a check this week.</div>');
+h+='<h2>Completed checks</h2>'+(rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Vehicle</th><th>Check</th><th>Driver</th><th>Result</th><th></th></tr></thead><tbody>'+rows.map(c=>{const f=chkFaults(c);return '<tr><td>'+esc(fmtD(c.date))+'</td><td>'+esc(vName(c.vehicle))+'</td><td>'+esc(CHK[c.kind]?CHK[c.kind].title:'')+'</td><td>'+esc(dName(c.driver)||c.by||'')+'</td><td>'+(f?pill(['over',f+' fault'+(f==1?'':'s')+(c.fixed?' · fixed':'')]):pill(['ok','All OK']))+'</td><td><div class="row" style="gap:6px"><button class="btn" data-ckopen="'+esc(c.id)+'">Open</button><button class="btn" data-ckp="'+esc(c.id)+'">Download</button></div></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No weekly checks recorded yet.</div>');
+h+=uplHtml();$('#view').innerHTML=h}
+function chkForm(id,vid){const c=id?D.checks.find(x=>x.id===id):null;const v0=c?D.vehicles.find(x=>x.id===c.vehicle):(D.vehicles.find(x=>x.id===vid)||sortV()[0]);
+chkDraft=c?JSON.parse(JSON.stringify(c)):{kind:chkKind(v0),vehicle:v0?v0.id:'',driver:(D.drivers.find(d=>me&&d.uid===me.id)||{}).id||(v0&&v0.driver)||'',date:today(),odo:'',comp:{},res:{},notes:{},comment:'',by:(me&&(me.name||me.email))||''};drawChk(id)}
+function drawChk(id){const c=chkDraft,L=CHK[c.kind];let i=0;
+let h='<h2>'+(id?'Weekly check':'New weekly check')+'</h2><div class="grid"><label>Check list<select id="ckKind">'+Object.keys(CHK).map(k=>'<option value="'+k+'"'+(k===c.kind?' selected':'')+'>'+CHK[k].title+'</option>').join('')+'</select></label>'
++'<label>Vehicle<select id="ckVeh">'+sortV().map(v=>'<option value="'+esc(v.id)+'"'+(v.id===c.vehicle?' selected':'')+'>'+esc(v.plate+(v.make?' · '+v.make:''))+'</option>').join('')+'</select></label>'
++'<label>Driver<select id="ckDrv"><option value="">None</option>'+D.drivers.map(d=>'<option value="'+esc(d.id)+'"'+(d.id===c.driver?' selected':'')+'>'+esc(d.name)+'</option>').join('')+'</select></label>'
++'<label>Date<input type="date" id="ckDate" value="'+esc(c.date)+'"></label><label>Odometer / hubodometer (km)<input type="number" inputmode="numeric" id="ckOdo" value="'+esc(c.odo)+'"></label><label>Checked by<input id="ckBy" value="'+esc(c.by)+'"></label></div>';
+c.comp=c.comp||{};h+='<h3 style="margin:14px 0 6px">Rego, '+(c.kind==='truck'?'CoF':'WoF')+' and RUC labels</h3><div class="grid">'+(L.comp||[]).map(f=>'<label>'+esc(f[1])+'<input data-comp="'+f[0]+'" type="'+f[2]+'"'+(f[2]==='number'?' inputmode="numeric"':'')+' value="'+esc(c.comp[f[0]]||'')+'"></label>').join('')+'</div>';
+const stops=chkItems(c.kind).filter((it,j)=>c.res['i'+j]==='fault'&&STOP.test(it));if(stops.length)h+='<p style="background:#e6261f;color:#fff;border-radius:10px;padding:10px 14px;font-weight:700;margin:12px 0">Do not drive. Report this to the office and tag the keys: '+esc(stops.join('; '))+'</p>';
+h+='<div class="row" style="gap:8px;margin:10px 0"><button class="btn" id="ckAll">Mark all OK</button></div>';
+h+=L.groups.map(g=>'<h3 style="margin:14px 0 6px">'+g[0]+'</h3>'+g[1].map(it=>{const k='i'+(i++),r=c.res[k]||'';return '<div class="ckrow"><span>'+esc(it)+'</span><div class="seg">'+[['ok','OK'],['fault','Fault'],['na','N/A']].map(([a,b])=>'<button type="button" data-ck="'+k+'" data-v="'+a+'" class="'+(r===a?'on '+a:'')+'">'+b+'</button>').join('')+'</div>'+(r==='fault'?'<input class="cknote" data-ckn="'+k+'" placeholder="What is wrong?" value="'+esc(c.notes[k]||'')+'">':'')+'</div>'}).join('')).join('');
+h+='<label class="w" style="display:block;margin-top:12px">Faults and comments<textarea id="ckCom" rows="3">'+esc(c.comment)+'</textarea></label>';
+if(id&&chkFaults(c))h+='<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="ckFixed"'+(c.fixed?' checked':'')+'> Faults have been fixed</label>';
+const left=chkItems(c.kind).length-Object.keys(c.res).filter(k=>+k.slice(1)<chkItems(c.kind).length).length;
+h+='<p class="sm" id="ckLeft">'+(left?left+' item'+(left==1?'':'s')+' still to check.':'All items checked.')+'</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn p" id="ckSave">Save check</button>'+(id?'<button class="btn" data-ckp="'+esc(id)+'">Download</button><button class="btn" id="ckDel">Delete</button>':'')+'<button class="btn" id="ckCancel">Cancel</button></div>';
+$('#view').innerHTML=h;const g=s=>$('#'+s);
+const keep=()=>{$('#view').querySelectorAll('[data-comp]').forEach(n=>{c.comp[n.dataset.comp]=n.value});c.vehicle=g('ckVeh').value;c.driver=g('ckDrv').value;c.date=g('ckDate').value;c.odo=g('ckOdo').value;c.by=g('ckBy').value;c.comment=g('ckCom').value;if(g('ckFixed'))c.fixed=g('ckFixed').checked};
+g('ckKind').onchange=()=>{keep();c.kind=g('ckKind').value;c.res={};c.notes={};drawChk(id)};
+g('ckVeh').onchange=()=>{keep();const v=D.vehicles.find(x=>x.id===c.vehicle);if(!Object.keys(c.res).length&&chkKind(v)!==c.kind){c.kind=chkKind(v)}if(!c.driver&&v&&v.driver)c.driver=v.driver;drawChk(id)};
+$('#view').querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{keep();c.res[b.dataset.ck]=b.dataset.v;drawChk(id)});
+$('#view').querySelectorAll('[data-ckn]').forEach(n=>n.oninput=()=>{c.notes[n.dataset.ckn]=n.value});
+g('ckAll').onclick=()=>{keep();chkItems(c.kind).forEach((_,j)=>{if(!c.res['i'+j])c.res['i'+j]='ok'});drawChk(id)};
+g('ckCancel').onclick=()=>{chkDraft=null;checks()};
+if(g('ckDel'))g('ckDel').onclick=async()=>{if(!armed(g('ckDel'),'Tap again to delete'))return;chkDraft=null;await del('checks',id);checks()};
+g('ckSave').onclick=async()=>{keep();if(!c.vehicle)return note('Pick a vehicle first.');const n=chkItems(c.kind).length,done=Object.keys(c.res).filter(k=>+k.slice(1)<n).length;if(done<n&&!armed(g('ckSave'),(n-done)+' not checked. Tap again to save'))return;
+const o={...c};delete o.id;o.updated=new Date().toISOString();const nid=id||uid();chkDraft=null;await put('checks',nid,o);
+const v=D.vehicles.find(x=>x.id===c.vehicle);if(v){const vo={...v};delete vo.id;let ch=false;if(c.odo&&(!v.odo||+c.odo>+v.odo)){vo.odo=+c.odo;vo.odoDate=c.date;ch=true}const cp=c.comp||{};for(const k of['rego','wof','rucTo'])if(cp[k]&&String(cp[k])!==String(v[k]||'')){vo[k]=k==='rucTo'?+cp[k]:cp[k];ch=true}if(ch)await put('vehicles',v.id,vo)}
+location.hash='checks';checks()}}
+
+const isReadable=f=>/^image\//.test(f.type||'')||/\.(jpe?g|png|webp|heic|pdf)$/i.test(f.name||'')||f.type==='application/pdf';
+function uplHtml(){const rows=[...D.checkfiles].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.uploaded||'').localeCompare(a.uploaded||''));
+let h='<h2>Uploaded photos and files</h2><p class="sm">Upload a photo of a filled-in check sheet, a photo of damage, or any file. Each one is saved with its date, and Claude reads photos and PDFs and lists any faults or issues it sees.</p><div class="row" style="margin-bottom:12px"><button class="btn p" id="uplNew">Upload a photo or file</button></div>';
+if(!rows.length)return h+'<div class="empty">Nothing uploaded yet.</div>';
+return h+rows.map(u=>{const a=u.ai,f=a&&a.faults||[];
+const rep=u.aiState==='reading'?'<p class="sm">Claude is reading this…</p>':a?('<div style="margin-top:8px">'+(f.length?pill(['over',f.length+' issue'+(f.length==1?'':'s')+' found']):pill(['ok','No faults found']))+(a.summary?'<p style="margin:6px 0">'+esc(a.summary)+'</p>':'')+(f.length?'<ul style="margin:4px 0 0 18px;padding:0">'+f.map(x=>'<li><b>'+esc(x.item||'Issue')+'</b>'+(x.detail?': '+esc(x.detail):'')+(x.severity?' <span class="sm">('+esc(x.severity)+')</span>':'')+'</li>').join('')+'</ul>':'')+'</div>'):u.aiState==='skip'?'<p class="sm">Claude can only read photos and PDFs, so this file was saved without a report.</p>':u.aiState==='error'?'<p class="sm">Claude could not read this one'+(u.aiErr?': '+esc(u.aiErr):'')+'.</p>':'';
+return '<section class="panel" style="margin-bottom:12px"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:12px"><div><b>'+esc(fmtD(u.date))+'</b> · '+esc(vName(u.vehicle)||'No vehicle')+(u.by?' <span class="sm">· '+esc(u.by)+'</span>':'')+'</div><div class="row" style="gap:6px">'+(sample&&(u.files||[]).some(isReadable)?'<button class="btn" data-uplread="'+esc(u.id)+'">Read again</button>':'')+'<button class="btn" data-upldel="'+esc(u.id)+'">Delete</button></div></div>'
++'<div style="margin-top:8px">'+(u.files||[]).map(d=>'<div style="margin:4px 0">'+(/^image/.test(d.type||'')?'<a href="/_blob/'+esc(d.id)+'" target="_blank" rel="noopener"><img src="/_blob/'+esc(d.id)+'" alt="" style="height:90px;border-radius:6px;vertical-align:middle;margin-right:8px"></a>':'')+'<a href="/_blob/'+esc(d.id)+'" target="_blank" rel="noopener">'+esc(d.name||'File')+'</a></div>').join('')+'</div>'+(u.note?'<p style="margin:6px 0">'+esc(u.note)+'</p>':'')+rep+'</section>'}).join('')}
+function uplForm(){if(!assets)return alert('Uploads are not available in this view.');editing={k:'upl'};const v0=sortV()[0];
+$('#modal').innerHTML='<form class="form" id="uplF"><h3>Upload a photo or file</h3><div class="grid"><label>Vehicle<select id="uVeh"><option value="">No vehicle</option>'+sortV().map(v=>'<option value="'+esc(v.id)+'"'+(v0&&v.id===v0.id?' selected':'')+'>'+esc(v.plate+(v.make?' · '+v.make:''))+'</option>').join('')+'</select></label><label>Date<input type="date" id="uDate" value="'+today()+'"></label></div>'
++'<label class="w" style="display:block;margin-top:10px">Photos or files<input type="file" id="uFiles" multiple accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.txt"></label><label class="w" style="display:block;margin-top:10px">Note (optional)<input id="uNote" placeholder="For example: weekly check sheet, or dent on the rear door"></label>'
++'<p class="sm">'+(sample?'Claude will read photos and PDFs and list any faults or issues.':'Claude can\'t read files in this view, so uploads are saved without a report.')+'</p><p id="uErr" style="color:var(--red)"></p><div class="row"><button class="btn p" type="submit" id="uGo">Upload</button><button class="btn" type="button" id="uCancel">Cancel</button></div></form>';
+$('#modal').style.display='block';$('#uCancel').onclick=closeForm;
+$('#uplF').onsubmit=async e=>{e.preventDefault();const fs=[...$('#uFiles').files];if(!fs.length){$('#uErr').textContent='Choose at least one photo or file.';return}
+$('#uGo').disabled=true;const files=[];try{for(const f of fs){$('#uErr').textContent='Uploading '+f.name+'…';const r=await assets.upload(f,{type:f.type||typeOf(f)});FILES[r.id]=f;files.push({id:r.id,name:f.name,type:r.contentType||f.type})}}catch(x){$('#uGo').disabled=false;$('#uErr').textContent='Upload failed: '+(x&&x.message||x);return}
+const id=uid(),o={vehicle:$('#uVeh').value,date:$('#uDate').value||today(),note:$('#uNote').value.trim(),files,by:(me&&(me.name||me.email))||'',uploaded:new Date().toISOString(),aiState:sample&&fs.some(isReadable)?'reading':'skip'};
+closeForm();await put('checkfiles',id,o);if(o.aiState==='reading')uplRead(id,fs)}}
+async function uplRead(id,local){const u=D.checkfiles.find(x=>x.id===id);if(!u||!sample)return;const base={...u};delete base.id;
+const save=async p=>{const cur=D.checkfiles.find(x=>x.id===id)||u;const o={...cur,...p};delete o.id;await put('checkfiles',id,o)};
+if(base.aiState!=='reading')await save({aiState:'reading'});
+try{let imgs=[];const src=local||await Promise.all((u.files||[]).filter(isReadable).map(async d=>{const b=FILES[d.id]||await (await fetch('/_blob/'+d.id)).blob();return new File([b],d.name,{type:d.type||b.type})}));
+for(const f of src.filter(isReadable)){imgs.push(...await toImages(f));if(imgs.length>=3)break}imgs=imgs.slice(0,3);if(!imgs.length)return save({aiState:'skip'});
+const v=D.vehicles.find(x=>x.id===u.vehicle);
+const p='You check uploads for a New Zealand company vehicle fleet. Today is '+today()+'. The images were uploaded on the weekly checks page'+(v?' for vehicle '+v.plate+(v.make?' ('+v.make+')':''):'')+(u.note?'. The uploader wrote: '+JSON.stringify(u.note):'')+'. They may be a filled-in weekly check sheet, a photo of the vehicle or a part of it, or another document. Look for any fault, damage, safety issue or item marked as failed, missing, expired or needing attention (for example tyres, lights, windscreen, leaks, body damage, a missing or out-of-date first aid kit or fire extinguisher, or expired rego, WOF or COF labels). Report only what you can see. Reply with only one JSON object: {"summary":"one or two plain sentences on what the upload shows","faults":[{"item":"short name","detail":"what is wrong","severity":"Urgent"|"Soon"|"Minor"}]}. Use an empty faults list if nothing needs attention. Do not copy card numbers, bank details or licence numbers.';
+const r=await sample.json(p,{images:imgs});const faults=Array.isArray(r&&r.faults)?r.faults.slice(0,20).map(x=>({item:String(x.item||'').slice(0,80),detail:String(x.detail||'').slice(0,300),severity:['Urgent','Soon','Minor'].includes(x.severity)?x.severity:''})):[];
+await save({aiState:'done',ai:{summary:String(r&&r.summary||'').slice(0,500),faults,read:new Date().toISOString()},aiErr:''})}
+catch(x){await save({aiState:'error',aiErr:String(x&&x.message||x).slice(0,120)})}}
+
+function dash(){
+const it=dueItems(),over=it.filter(x=>x.s[0]==='over'),soon=it.filter(x=>x.s[0]==='soon'),miss=it.filter(x=>x.s[0]==='na'&&x.v);
+const yr=new Date().getFullYear()+'',spend=D.expenses.filter(e=>(e.date||'').startsWith(yr)).reduce((a,e)=>a+(+e.amount||0),0);
+const open=D.breakdowns.filter(b=>b.status!=='Fixed').length,unpaid=D.fines.filter(f=>f.status==='Unpaid').length;
+let h='';
+if(!D.vehicles.length)return $('#view').innerHTML=h+'<h2>Get started</h2><div class="empty">Add your first vehicle with its plate, rego and WOF dates, RUC kilometres and next service. Overdue and upcoming items will show here in date order.<div class="row" style="margin-top:12px"><button class="btn p" data-add="vehicles">Add a vehicle</button><button class="btn" data-add="drivers">Add a driver</button></div></div>';
+const act=[...over,...soon].sort((a,b)=>(a.s[0]===b.s[0]?0:a.s[0]==='over'?-1:1)||(a.s[2]??0)-(b.s[2]??0));
+h+='<h2>Needs attention</h2>';
+h+=act.length?'<div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>For</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>'+act.map(x=>{
+const who=x.v?esc(x.v.plate)+' <span class="sm">'+esc(x.v.make||'')+'</span>':x.d?esc(x.d.name):x.f?esc(x.v2?x.v2.plate:'')+' <span class="sm">'+esc(x.f.type||'')+'</span>':esc(cName(x.c.id));
+const k=x.v?'vehicles':x.d?'drivers':x.f?'fines':'cards',id=(x.v||x.d||x.f||x.c).id;
+return '<tr><td><b>'+x.what+'</b></td><td>'+who+'</td><td>'+esc(x.when)+'</td><td>'+pill(x.s)+'</td><td><button class="btn" data-ed="'+k+'" data-id="'+esc(id)+'">Update</button></td></tr>'}).join('')+'</tbody></table></div>'
+:'<div class="empty">Nothing is overdue or due in the next 30 days.</div>';
+h+='<h2>Every vehicle</h2><div class="scroll"><table class="stack"><thead><tr><th>Vehicle</th><th>Driver</th><th>Rego</th><th>WOF / COF</th><th>RUC</th><th>Service</th></tr></thead><tbody>'+
+sortV().map(v=>'<tr><td><a class="lk" href="#vehicles" data-ed="vehicles" data-id="'+esc(v.id)+'">'+esc(v.plate)+'</a><div class="sm">'+esc([v.make,v.year].filter(Boolean).join(' · '))+'</div></td><td>'+esc(dName(v.driver))+'</td><td>'+pill(stD(v.rego))+'</td><td>'+pill(stD(v.wof))+'</td><td>'+(needsRUC(v)||v.rucTo?pill(stK(v.rucTo,v.odo)):'<span class="sm">Not needed</span>')+'</td><td>'+pill(svcSt(v))+'</td></tr>').join('')+'</tbody></table></div>';
+if(miss.length)h+='<p class="sm">'+miss.length+' date'+(miss.length==1?' is':'s are')+' not filled in yet. Tap a plate to add them.</p>';
+h+='<p class="sm">Amber means within 30 days, or within 1,000 km for RUC and kilometre-based servicing. Kilometre checks use the last odometer reading you entered, so keep it current.</p>';
+$('#view').innerHTML=h}
+
+const sortV=()=>[...D.vehicles].sort((a,b)=>(a.plate||'').localeCompare(b.plate||''));
+
+function cell(k,f,r){const[n,,t]=f,v=r[n];if(t==='checks')return esc((v||[]).map(x=>String(x).split(' ')[0]).join(', '));if(t==='check')return v?'Yes':'';if(t==='docs')return v&&v.length?v.length+' file'+(v.length==1?'':'s'):'';if(t==='member')return v?esc(who(v)):'';if(t==='date')return esc(fmtD(v));if(t==='vehicle')return esc(vName(v));if(t==='driver')return k==='vehicles'&&r.use==='Pool vehicle'?'<span class="pool">Pool vehicle</span>':k==='cards'&&r.use==='Pool card'?'<span class="pool">Pool card</span>':esc(dName(v));if(t==='card')return esc(cName(v));
+if(n==='amount'||n==='cost'||n==='limit')return v?money(v):'';if(t==='number'&&/odo|ruc|svcKm|svcEvery/.test(n))return v?km(v):'';return esc(v)}
+const COLS={vehicles:['plate','make','fuel','driver','card','odo'],drivers:['name','vehicle','card','phone','licClasses','manual','licExp','licPhoto','status'],cards:['provider','last4','driver','vehicle','expiry','status'],expenses:['date','vehicle','cat','supplier','amount','docs'],fines:['date','vehicle','driver','type','amount','due','status'],breakdowns:['date','vehicle','driver','what','cost','status']};
+
+function list(k){const s=S[k];let rows=D[k];const ql=q.toLowerCase();
+if(ql)rows=rows.filter(r=>s.fields.some(f=>cell(k,f,r).toLowerCase().includes(ql)));
+rows=[...rows].sort((a,b)=>k==='expenses'||k==='breakdowns'||k==='fines'?(b.date||'').localeCompare(a.date||''):String(a[s.fields[0][0]]||'').localeCompare(String(b[s.fields[0][0]]||'')));
+const fv=$('#fv')?.value||'';if(fv&&(k==='expenses'||k==='breakdowns'||k==='fines'))rows=rows.filter(r=>r.vehicle===fv);
+const cols=COLS[k].map(n=>s.fields.find(f=>f[0]===n));
+let h='<div class="row"><input class="search" id="q" type="search" placeholder="Search '+s.title.toLowerCase()+'" value="'+esc(q)+'">';
+if(k==='expenses'||k==='breakdowns'||k==='fines')h+='<select id="fv" class="search"><option value="">All vehicles</option>'+sortV().map(v=>'<option value="'+esc(v.id)+'"'+(v.id===fv?' selected':'')+'>'+esc(v.plate)+'</option>').join('')+'</select>';
+h+='<button class="btn" id="copy">Copy as spreadsheet</button>'+(k==='drivers'&&me&&me.id?'<button class="btn p" id="mylic">My licence details</button>':'')+(sample&&(k==='expenses'||k==='fines')?'<button class="btn p" data-scan="1">Scan and upload a document</button>':'')+'</div>';
+if(k==='fines'){const un=rows.filter(f=>f.status==='Unpaid');if(un.length)h+='<div class="tile" style="--c:var(--red);margin-bottom:16px"><b>'+money(un.reduce((a,f)=>a+(+f.amount||0),0))+'</b><span>'+un.length+' unpaid fine'+(un.length==1?'':'s')+' shown</span></div>'}
+if(k==='expenses')h+=expSummary(rows);if(k==='vehicles'&&D.vehicles.length){const pl=D.vehicles.filter(c=>c.use==='Pool vehicle').length,as=D.vehicles.length-pl;h+='<p class="sm" style="margin:0 0 12px">'+as+' company vehicle'+(as==1?'':'s')+', '+pl+' pool vehicle'+(pl==1?'':'s')+'.</p>'}if(k==='cards'&&D.cards.length){const pl=D.cards.filter(c=>c.use==='Pool card').length,as=D.cards.filter(c=>c.use!=='Pool card'&&c.driver).length,fr=D.cards.length-pl-as;h+='<p class="sm" style="margin:0 0 12px">'+as+' assigned to drivers, '+pl+' pool card'+(pl==1?'':'s')+(fr?', '+fr+' not assigned yet':'')+'.</p>'}
+h+=rows.length?'<div class="scroll"><table class="stack"><thead><tr>'+cols.map(f=>'<th>'+f[1].replace(/ \(.*\)/,'')+'</th>').join('')+'<th></th></tr></thead><tbody>'+
+rows.map(r=>'<tr>'+cols.map(f=>'<td>'+cell(k,f,r)+'</td>').join('')+'<td><button class="btn" data-ed="'+k+'" data-id="'+esc(r.id)+'">Edit</button></td></tr>').join('')+'</tbody></table></div>'
+:'<div class="empty">'+(D[k].length?'Nothing matches that search.':'No '+s.title.toLowerCase()+' yet. Use the red button to add one.')+'</div>';
+const qi=document.activeElement?.id==='q',pos=qi?document.activeElement.selectionStart:0;
+$('#view').innerHTML=h;if(qi){const e=$('#q');e.focus();e.setSelectionRange(pos,pos)}}
+
+function expSummary(rows){if(!rows.length)return'';const t={};let tot=0;for(const e of rows){t[e.cat||'Other']=(t[e.cat||'Other']||0)+(+e.amount||0);tot+=+e.amount||0}
+const mx=Math.max(...Object.values(t));
+return '<div class="tile" style="--c:var(--green);margin-bottom:16px"><b>'+money(tot)+'</b><span>Total for the '+rows.length+' expense'+(rows.length==1?'':'s')+' shown</span>'+
+Object.entries(t).sort((a,b)=>b[1]-a[1]).map(([c,v])=>'<div class="cat"><span>'+esc(c)+'</span><div class="bar" style="width:'+(v/mx*100).toFixed(1)+'%"></div><i>'+money(v)+'</i></div>').join('')+'</div>'}
+
+function opts(list,cur,label){return '<option value="">'+label+'</option>'+list.map(([id,n])=>'<option value="'+esc(id)+'"'+(id===cur?' selected':'')+'>'+esc(n)+'</option>').join('')}
+function field(f,r){const[n,l,t,req,o]=f,v=r[n]??'',rq=req?' required':'';let i;
+if(t==='checks')i='<div class="checks">'+o.map(x=>'<label><input type="checkbox" name="'+n+'" value="'+esc(x)+'"'+((v||[]).includes(x)?' checked':'')+'>'+esc(x)+'</label>').join('')+'</div>';
+else if(t==='check')return '<div class="fld"><span class="checks"><label><input type="checkbox" name="'+n+'"'+(v?' checked':'')+'>'+l+'</label></span></div>';
+else if(t==='docs')return '<div class="fld" data-docs="'+n+'">'+l+'<input type="hidden" name="'+n+'" value="'+esc(JSON.stringify(v||[]))+'"><div class="files">'+docList(v||[],n)+'</div>'+(assets?'<input type="file" data-up="'+n+'" multiple accept="image/*,application/pdf">':'<span class="sm">Uploading files needs Contributor access or above.</span>')+(n==='licPhoto'&&sample?'<button class="btn" type="button" id="readlic">Read licence details with Claude</button><span class="sm">Claude fills in the classes, stage and expiry. The licence number is not copied.</span>':'')+'</div>';
+else if(t==='member')i='<select name="'+n+'">'+opts(U.members.map(m=>[m.id,(P[m.id]&&P[m.id].name)||'Team member']),v,'None')+'</select>';
+else if(t==='area')i='<textarea name="'+n+'" rows="3"'+rq+'>'+esc(v)+'</textarea>';
+else if(t==='select')i='<select name="'+n+'"'+rq+'>'+(req?'':'<option value=""></option>')+o.map(x=>'<option'+(x===v?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>';
+else if(t==='vehicle')i='<select name="'+n+'"'+rq+'>'+opts(sortV().map(x=>[x.id,x.plate+(x.make?' · '+x.make:'')+(x.use==='Pool vehicle'?' · Pool vehicle':x.driver&&x.driver!==r.id?' · '+dName(x.driver):'')]),v,n==='vehicle'&&!req?'None':'Choose a vehicle')+'</select>';
+else if(t==='driver')i='<select name="'+n+'">'+opts(D.drivers.map(x=>[x.id,x.name]),v,'None')+'</select>';
+else if(t==='card')i='<select name="'+n+'">'+opts(D.cards.map(x=>[x.id,cName(x.id)+(x.use==='Pool card'?' · Pool card':x.driver&&x.driver!==r.id?' · '+dName(x.driver):'')]),v,'None')+'</select>';
+else i='<input name="'+n+'" type="'+t+'"'+(t==='number'?' step="any" inputmode="decimal"':'')+(n==='last4'?' maxlength="4" inputmode="numeric" pattern="[0-9]{4}"':'')+' value="'+esc(v)+'"'+rq+'>';
+return '<label class="'+(t==='area'?'w':'')+'">'+l+(req?' *':'')+i+'</label>'}
+
+function openForm(k,id,pre,vu,msg){const s=S[k],r={...(id?D[k].find(x=>x.id===id)||{}:{}),...(pre||{})};if(id)r.id=id;
+if(k==='drivers'&&id){const vv=D.vehicles.find(x=>x.driver===id);if(vv)r.vehicle=vv.id;if(!r.card){const cc=D.cards.find(x=>x.driver===id);r.card=cc?cc.id:(vv&&vv.card)||''}}
+if(k==='vehicles'&&id&&!r.driver){const dd=D.drivers.find(x=>x.vehicle===id);if(dd)r.driver=dd.id}
+if(!id&&!r.date&&(k==='expenses'||k==='breakdowns'||k==='fines'))r.date=today();if(k==='vehicles'&&!r.use)r.use='Company vehicle';if(k==='cards'&&!r.use)r.use=r.driver||!id?'Assigned to a driver':'Pool card';if(!id&&!r.status&&k==='breakdowns')r.status='Open';if(!id&&!r.status&&k==='fines')r.status='Unpaid';
+editing={k,id,vu};delArm=null;
+let extra=r.updated?'<p class="sm" style="margin:0 0 12px">Last changed '+esc(new Date(r.updated).toLocaleString('en-NZ',{dateStyle:'medium',timeStyle:'short'}))+(r.by?' by '+esc(who(r.by)):'')+'</p>':'';
+$('#modal').innerHTML='<form class="form" id="f" novalidate><h3>'+(id?'Edit ':'New ')+s.one+'</h3>'+(msg?'<div class="ai">'+esc(msg)+'</div>':'')+(id?extra:'')+'<div class="grid">'+s.fields.map(f=>field(f,r)).join('')+'</div>'+(id&&k==='vehicles'?vSum(id):'')+
+(vu?'<div class="ai" style="margin-top:14px"><label style="display:flex;gap:8px;align-items:start"><input type="checkbox" name="_vupd" checked style="width:20px;height:20px"><span>Also update the vehicle: '+esc(vuText(vu))+'</span></label></div>':'')+
+(k==='vehicles'?'<p class="sm">Next service at (km) fills in from the interval when you change the odometer after a service and leave it blank.</p>':'')+
+'<p id="err" style="color:var(--red);margin:10px 0 0"></p><div class="row" style="margin-top:14px"><button class="btn p" type="submit">Save</button><button class="btn" type="button" id="cancel">Cancel</button>'+(id?'<button class="btn d" type="button" id="del" style="margin-left:auto">Delete</button>':'')+'</div></form>';
+$('#modal').style.display='block';document.body.style.overflow='hidden';$('#modal').scrollTop=0;if(k==='cards'||k==='vehicles')poolUI();if(!window.matchMedia?.('(pointer:coarse)').matches)$('#f').querySelector('input,select,textarea')?.focus()}
+function closeForm(){$('#modal').style.display='none';$('#modal').innerHTML='';document.body.style.overflow='';editing=null}
+
+function vSum(id){const ex=D.expenses.filter(e=>e.vehicle===id),bd=D.breakdowns.filter(b=>b.vehicle===id);
+return '<p class="sm" style="margin:14px 0 0">'+ex.length+' expenses totalling '+money(ex.reduce((a,e)=>a+(+e.amount||0),0))+', and '+bd.length+' breakdown'+(bd.length==1?'':'s')+' on record.</p>'}
+const who=id=>(P[id]&&P[id].name)||'a team member';
+async function resolve(){if(!usr)return;const ids=[...new Set([...U.members.map(m=>m.id),...D.vehicles.concat(D.expenses,D.breakdowns,D.drivers,D.cards).map(r=>r.by).filter(Boolean)])];if(!ids.length)return;
+P=await usr.profiles(ids);if(!editing)render()}
+const fmtT=s=>s?fmtD(s):'';
+function users(){const acc=id=>U.access.find(a=>a.id===id)||{};
+const emails=new Set(U.members.map(m=>(P[m.id]?.email||'').toLowerCase()).filter(Boolean));
+const inv=U.invites.filter(i=>!emails.has((i.email||'').toLowerCase()));
+const rows=[...U.members].sort((a,b)=>(P[a.id]?.name||'').localeCompare(P[b.id]?.name||''));
+let h='<p class="sm" style="margin-top:0">Everyone signs in with their own claude.ai account. Their username is their email address and they use their claude.ai password, so the app never holds anyone\'s password. People appear here the first time they open the app.</p>';
+h+=rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email (username)</th><th>Role</th><th>Status</th><th>App password</th><th>First signed in</th><th>Last used</th><th></th></tr></thead><tbody>'+rows.map(m=>{const a=acc(m.id),p=P[m.id]||{};
+return '<tr><td><b>'+esc(p.name||'Unknown')+'</b>'+(p.isMe?' <span class="sm">(you)</span>':'')+(a.notes?'<div class="sm">'+esc(a.notes)+'</div>':'')+'</td><td>'+esc(p.email||'Hidden')+'</td><td>'+esc(a.role||'User')+'</td><td>'+pill(a.status==='Disabled'?['over','Disabled']:['ok','Active'])+'</td><td>'+(m.pwSet?'Set '+esc(fmtT(m.pwSet)):'<span class="sm">Not set yet</span>')+'</td><td>'+esc(fmtT(m.firstSeen))+'</td><td>'+esc(fmtT(m.lastSeen))+'</td>'+(admin||p.isMe?'<td style="white-space:nowrap">'+(p.isMe?'<button class="btn" id="chpw">Change my password</button> ':'')+(admin?'<button class="btn" data-acc="'+esc(m.id)+'">Edit</button>':'')+'</td>':'<td></td>')+'</tr>'}).join('')+'</tbody></table></div>'
+:'<div class="empty">No one has signed in yet.</div>';
+h+='<h2>Invited, not signed in yet</h2>';
+h+=inv.length?'<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Email (username)</th><th>Role</th><th>Invited</th><th>Welcome email</th>'+(admin?'<th></th>':'')+'</tr></thead><tbody>'+inv.map(i=>'<tr><td><b>'+esc(i.name)+'</b></td><td>'+esc(i.email)+'</td><td>'+esc(i.role||'User')+'</td><td>'+esc(fmtT(i.date))+'</td><td>'+(i.emailed?'Sent '+esc(fmtT(i.emailed)):'<span class="sm">Not sent</span>')+'</td>'+(admin?'<td style="white-space:nowrap"><button class="btn p" data-invite="'+esc(i.id)+'">'+(i.emailed?'Invite again':'Invite user')+'</button> <button class="btn" data-inv="'+esc(i.id)+'">Edit</button></td>':'')+'</tr>').join('')+'</tbody></table></div>'
+:'<div class="empty">'+(admin?'Use Add user to record someone, then press Invite user beside them to email the app link from your Outlook. Also add their email in Share as a Contributor.':'No one is waiting to sign in.')+'</div>';
+h+='<p class="sm">To give someone access, open Share on this app and add their email as a Contributor. To take access away, remove them in Share as well. Setting someone to Disabled here also hides the records from them in the app.</p>';
+$('#view').innerHTML=h}
+function accForm(id){const a=U.access.find(x=>x.id===id)||{},p=P[id]||{};editing={k:'access',id};delArm=null;
+$('#modal').innerHTML='<form class="form" id="f" novalidate><h3>'+esc(p.name||'User')+'</h3><p class="sm">'+esc(p.email||'')+'</p><div class="grid">'+
+field(['role','Role','select',1,['User','Manager','Admin']],{role:a.role||'User'})+field(['status','Status','select',1,['Active','Disabled']],{status:a.status||'Active'})+field(['notes','Notes','area'],a)+
+'</div><p id="err" style="color:var(--red);margin:10px 0 0"></p><div class="row" style="margin-top:14px"><button class="btn p" type="submit">Save</button><button class="btn" type="button" id="cancel">Cancel</button></div></form>';
+$('#modal').style.display='block';document.body.style.overflow='hidden'}
+const APP=location.origin;
+const welcome=(nm,em)=>'Hi '+((nm||'').split(' ')[0]||'there')+',\n\nI\'ve added you to our Fleet register. It\'s where we keep track of vehicle rego, WOF, RUC and servicing dates, expenses, breakdowns, fines and driver licences.\n\nTo get started:\n1. Open the app: '+APP+'\n2. Sign in with this email address ('+(em||'your email')+'), which is your username. The first time you open the app it asks you to set your own password.\n3. Go to Drivers, tap My licence details, upload a photo of your licence and tick your licence classes and whether you can drive a manual.\n\nYou\'ll also get a separate email giving you access to the app.\n\n'+(U.tmpl&&U.tmpl.sign||'Regards\n'+((me&&me.name)||''));
+function invForm(id,force){const i=id?U.invites.find(x=>x.id===id)||{}:{role:'User',date:today()};editing={k:'invites',id};delArm=null;
+$('#modal').innerHTML='<form class="form" id="f" novalidate><h3>'+(force?'Invite '+esc(i.name||'user'):id?'Edit user':'Add a user')+'</h3><div class="grid">'+
+field(['name','Name','text',1],i)+field(['email','Email (their username)','email',1],i)+field(['role','Role','select',1,['User','Manager','Admin']],i)+field(['date','Invited on','date'],i)+
+'</div>'+(mcpOk?'<div class="ai" style="margin-top:14px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" name="_send" id="sendW"'+(force?' checked':'')+' style="width:20px;height:20px">'+(i.emailed?'Send the invite email again':'Send the invite email from my Outlook')+'</label><div id="wbox" class="grid" style="margin-top:10px'+(force?'':';display:none')+'"><label class="w">Subject<input name="_subj" value="You\'re invited to the Fleet register"></label><label class="w">Message<textarea name="_body" rows="12">'+esc(welcome(i.name,i.email))+'</textarea></label><label class="w" style="flex-direction:row"><span class="checks"><label><input type="checkbox" name="_keep">Keep my sign-off for next time</label></span></label></div><p class="sm" style="margin:8px 0 0">The message updates with their name and email when you change them above, until you edit it yourself.</p></div>':'<p class="sm">Welcome emails need your Microsoft 365 connector. Open the app on claude.ai with it connected to send them.</p>')+
+'<p class="sm">The welcome email does not give access by itself. Also add their email in Share as a Contributor, which sends them the sign-in link.</p><p id="err" style="color:var(--red);margin:10px 0 0"></p><div class="row" style="margin-top:14px"><button class="btn p" type="submit" id="savU">'+(mcpOk&&force?'Send invite':'Save')+'</button><button class="btn" type="button" id="cancel">Cancel</button>'+(id?'<button class="btn d" type="button" id="del" style="margin-left:auto">Delete</button>':'')+'</div></form>';
+$('#modal').style.display='block';document.body.style.overflow='hidden';$('#f input')?.focus();
+const f=$('#f');let touched=false;if(f.elements.namedItem('_body')){f.elements.namedItem('_body').addEventListener('input',()=>touched=true);for(const n of['name','email'])f.elements.namedItem(n).addEventListener('input',()=>{if(!touched)f.elements.namedItem('_body').value=welcome(f.elements.namedItem('name').value,f.elements.namedItem('email').value.trim())});
+f.elements.namedItem('_send').addEventListener('change',()=>{$('#wbox').style.display=f.elements.namedItem('_send').checked?'':'none';$('#savU').textContent=f.elements.namedItem('_send').checked?'Send invite':'Save'})}}
+async function saveU(e){const{k,id}=editing,fd=new FormData(e.target),o={};for(const[n,v]of fd)if(n[0]!=='_')o[n]=String(v).trim();
+if(k==='invites'){if(!o.name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.email)){$('#err').textContent='A name and a valid email are needed.';return}o.email=o.email.toLowerCase();const old=id&&U.invites.find(x=>x.id===id);if(old&&old.emailed)o.emailed=old.emailed}
+if(mode!=='db'){$('#err').textContent='The users register needs shared storage, which is not available in this view.';return}
+const send=k==='invites'&&fd.get('_send')==='on'&&mcpOk;const btn=$('#savU');if(btn)btn.disabled=true;
+try{if(send){const subj=String(fd.get('_subj')||'').trim()||'You\'re invited to the Fleet register',body=String(fd.get('_body')||'').trim();if(!body){$('#err').textContent='The message is empty.';btn.disabled=false;return}
+$('#err').textContent='Sending from your Outlook…';await mcp.callTool('Microsoft 365','outlook_send_mail',{to:[o.email],subject:subj,body,bodyType:'text'});o.emailed=today();
+if(fd.get('_keep')==='on'){const m=body.match(/\n\n((?:Regards|Thanks|Cheers|Kind regards)[\s\S]*)$/i);if(m)await db.doc('settings/welcome').set({sign:m[1]})}}
+await db.doc(k+'/'+(id||uid())).set(o);closeForm()}catch(x){if(btn)btn.disabled=false;$('#err').textContent=(send&&!o.emailed?'The email did not send: ':'Could not save: ')+(x&&x.message||x)+(send&&!o.emailed?'. Nothing was saved, so you can try again.':'')}}
+const docList=(a)=>a.map(d=>'<div>'+(/^image/.test(d.type||'')?'<img src="/_blob/'+esc(d.id)+'" alt="" style="height:70px;border-radius:6px;vertical-align:middle;margin-right:8px">':'')+'<a href="/_blob/'+esc(d.id)+'" target="_blank" rel="noopener">'+esc(d.name||'File')+'</a> <button class="btn" type="button" data-rm="'+esc(d.id)+'" style="min-height:32px;padding:2px 10px">Remove</button></div>').join('');
+const typeOf=f=>f.type&&f.type!=='application/octet-stream'?f.type:/\.pdf$/i.test(f.name)?'application/pdf':/\.png$/i.test(f.name)?'image/png':/\.webp$/i.test(f.name)?'image/webp':'image/jpeg';
+async function upFiles(inp,list){const files=[...(list||inp.files)];if(!assets||!files.length)return;const wrap=inp.closest('[data-docs]'),h=wrap.querySelector('input[type=hidden]'),box=wrap.querySelector('.files');
+inp.dataset.busy='1';const st=document.createElement('div');st.className='sm';box.after(st);
+for(const f of files){st.textContent='Uploading '+f.name+'…';try{const r=await assets.upload(f,{type:typeOf(f)});FILES[r.id]=f;const a=JSON.parse(h.value||'[]');a.push({id:r.id,name:f.name,type:r.contentType});h.value=JSON.stringify(a);box.innerHTML=docList(a)}catch(x){st.textContent='Could not upload '+f.name+': '+(x&&x.message||x);delete inp.dataset.busy;inp.value='';return}}
+st.remove();delete inp.dataset.busy;inp.value=''}
+async function toImages(file){const t=typeOf(file);if(/^image\//.test(t))return[file];
+if(t!=='application/pdf')throw new Error('Use a photo, screenshot or PDF.');
+if(!window.pdfjsLib){for(const u of['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'])await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=u;sc.onload=ok;sc.onerror=()=>no(new Error('Could not load the PDF reader.'));document.head.append(sc)});
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
+const pdf=await pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise,out=[];
+const max=Math.min(pdf.numPages,(await sample.limits().catch(()=>null))?.images?.maxCount||3,3);
+for(let i=1;i<=max;i++){const pg=await pdf.getPage(i),vp=pg.getViewport({scale:1.6}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.85)))}
+return out}
+function busy(t){editing={k:'busy'};$('#modal').innerHTML='<div class="form"><h3>Reading your document</h3><p id="bz">'+esc(t)+'</p><p class="sm">This usually takes 10 to 60 seconds.</p><div class="row"><button class="btn" type="button" id="cancel">Cancel</button></div></div>';$('#modal').style.display='block'}
+const isD=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)?x:'';const isN=x=>x===null||x===''||isNaN(Number(x))?'':Number(x);
+const CATS=S.expenses.fields.find(f=>f[0]==='cat')[4],FT=S.fines.fields.find(f=>f[0]==='type')[4];
+function vuText(vu){return Object.entries(vu).map(([k,v])=>({rego:'rego expires ',wof:'WOF / COF expires ',rucTo:'RUC paid to ',odo:'odometer ',svcDate:'next service ',svcKm:'next service at ',odoDate:'odometer read on '}[k]||k)+(/rucTo|odo|svcKm/.test(k)?km(v):fmtD(v))).join(', ')}
+async function scan(file){if(!sample)return;ctl=new AbortController();busy('Getting '+file.name+' ready…');let doc=null;
+try{if(assets){try{const r=await assets.upload(file,{type:typeOf(file)});doc={id:r.id,name:file.name,type:r.contentType}}catch(x){}}
+const imgs=await toImages(file);if(ctl.signal.aborted)return;$('#bz')&&($('#bz').textContent='Claude is reading '+file.name+'…');
+const vs=sortV().map(v=>({id:v.id,plate:v.plate,make:v.make||''})),ds=D.drivers.map(d=>({id:d.id,name:d.name}));
+const p='You read documents for a New Zealand company vehicle fleet register. Today is '+today()+'. The images are one document (a receipt, invoice, rego renewal, WOF or COF certificate, RUC licence, infringement or toll notice, or service record).\nCompany vehicles: '+JSON.stringify(vs)+'\nDrivers: '+JSON.stringify(ds)+'\nReply with only one JSON object with these keys (null where the document does not say): {"docType":"expense"|"rego"|"wof"|"ruc"|"fine"|"service"|"other","vehicleId":id from the list matching the plate or null,"plateSeen":string,"driverId":id or null,"date":"YYYY-MM-DD","supplier":string,"amount":number total incl GST,"category":one of '+JSON.stringify(CATS)+',"ref":invoice or notice number,"odometer":number,"regoExpiry":"YYYY-MM-DD","wofExpiry":"YYYY-MM-DD","rucPaidToKm":number (the end distance the RUC licence is valid to),"nextServiceDate":"YYYY-MM-DD","nextServiceKm":number,"fineType":one of '+JSON.stringify(FT)+',"offence":string,"payBy":"YYYY-MM-DD","summary":"one short line describing the document"}. Do not copy card numbers, bank details or licence numbers.';
+const r=await sample.json(p,{images:imgs,signal:ctl.signal});ctl=null;closeForm();route(r||{},doc,file.name)}
+catch(e){ctl=null;if(e&&e.code==='cancelled')return;const m=e&&e.code==='not_granted'?'Claude was not allowed to read documents in this app.':e&&e.code==='rate_limited'?'Claude is busy or you have reached your usage limit. Try again later.':e&&e.code==='invalid_json'?'Claude could not read that document clearly. Try a sharper photo.':(e&&e.message)||'Something went wrong reading that document.';
+closeForm();openForm('expenses',null,{date:today(),docs:doc?[doc]:[]},null,m+' You can fill it in by hand below.')}}
+function route(r,doc,name){const vid=D.vehicles.find(v=>v.id===r.vehicleId)?.id||D.vehicles.find(v=>r.plateSeen&&v.plate===String(r.plateSeen).toUpperCase().replace(/\s+/g,''))?.id||'';
+const did=D.drivers.find(d=>d.id===r.driverId)?.id||'';const docs=doc?[doc]:[];const msg='Claude filled this in from '+name+(r.summary?' ('+r.summary+')':'')+'. Check each field before you save.'+(vid?'':' It could not match a vehicle, so pick one.');
+if(r.docType==='fine')return openForm('fines',null,{date:isD(r.date)||today(),vehicle:vid,driver:did,type:FT.includes(r.fineType)?r.fineType:'Other',notice:r.ref||'',issuer:r.supplier||'',offence:r.offence||'',amount:isN(r.amount),due:isD(r.payBy),status:'Unpaid',docs},null,msg);
+const vu={};if(isD(r.regoExpiry))vu.rego=r.regoExpiry;if(isD(r.wofExpiry))vu.wof=r.wofExpiry;if(isN(r.rucPaidToKm)!=='')vu.rucTo=Number(r.rucPaidToKm);if(isN(r.odometer)!=='')vu.odo=Number(r.odometer);if(isD(r.nextServiceDate))vu.svcDate=r.nextServiceDate;if(isN(r.nextServiceKm)!=='')vu.svcKm=Number(r.nextServiceKm);
+if(vu.odo){const v=D.vehicles.find(x=>x.id===vid);if(v&&Number(v.odo)>vu.odo)delete vu.odo;else if(vu.odo)vu.odoDate=isD(r.date)||today()}
+const keys=Object.keys(vu).filter(k=>k!=='odoDate'),cat=CATS.includes(r.category)?r.category:{rego:'Rego',wof:'WOF / COF',ruc:'RUC',service:'Service'}[r.docType]||'Other';
+if(isN(r.amount)!==''||!vid||!keys.length)return openForm('expenses',null,{date:isD(r.date)||today(),vehicle:vid,cat,amount:isN(r.amount),supplier:r.supplier||'',odo:isN(r.odometer),ref:r.ref||'',notes:r.summary||'',docs},keys.length?vu:null,msg);
+const v=D.vehicles.find(x=>x.id===vid);openForm('vehicles',vid,{...vu,docs:[...(v.docs||[]),...docs]},null,msg)}
+function myLic(){const d=D.drivers.find(x=>x.uid===me.id);if(d)return openForm('drivers',d.id);openForm('drivers',null,{name:me.name||'',email:me.email||'',uid:me.id,status:'Active'},null,'Add your licence photo, tick your classes and whether you can drive a manual, then save.')}
+async function readLic(b){const h=$('#f [name=licPhoto]');const a=JSON.parse(h.value||'[]').filter(d=>/^image/.test(d.type||''));const st=b.nextElementSibling;
+if(!a.length){st.textContent='Upload a photo of the licence first.';return}b.disabled=true;st.textContent='Claude is reading the licence…';
+try{const imgs=[];for(const d of a.slice(0,2))imgs.push(FILES[d.id]||await (await fetch('/_blob/'+d.id)).blob());
+const r=await sample.json('This is a New Zealand driver licence (front and maybe back). Today is '+today()+'. Reply with only JSON: {"name":string,"expiry":"YYYY-MM-DD" or null,"classes":[numbers 1 to 6 the person holds],"stage":"Full"|"Restricted"|"Learner"|null}. Do not include the licence number or date of birth.',{images:imgs,modelTier:'quick'});
+const f=$('#f');if(r.name&&!f.elements.namedItem('name').value)f.elements.namedItem('name').value=String(r.name);if(isD(r.expiry))f.elements.namedItem('licExp').value=r.expiry;if(['Full','Restricted','Learner'].includes(r.stage))f.elements.namedItem('licStage').value=r.stage;
+const cl=(r.classes||[]).map(String);for(const c of f.querySelectorAll('[name=licClasses]'))if(cl.includes(c.value.split(' ')[0]))c.checked=true;
+st.textContent='Filled in from the photo. Check the details, and tick manual yourself.'}catch(e){st.textContent=e&&e.code==='not_granted'?'Claude was not allowed to read the photo.':'Claude could not read that photo. Fill the details in by hand.'}b.disabled=false}
+function reports(){const pv=$('#rp')?.value||'fy',vf=$('#rv')?.value||'';const t=parseD(today()),y=t.getFullYear(),m=t.getMonth(),fy=m>=3?y:y-1;const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const P_={month:[ds(new Date(y,m,1)),today(),'This month'],last:[ds(new Date(y,m-1,1)),ds(new Date(y,m,0)),'Last month'],fy:[fy+'-04-01',today(),'This financial year'],lfy:[(fy-1)+'-04-01',fy+'-03-31','Last financial year'],y12:[ds(new Date(y-1,m,t.getDate()+1)),today(),'Last 12 months'],all:['0000','9999','All time']};
+const[a,b]=P_[pv],inR=r=>(r.date||'')>=a&&(r.date||'')<=b&&(!vf||r.vehicle===vf);
+const ex=D.expenses.filter(inR),bd=D.breakdowns.filter(inR),fi=D.fines.filter(inR);const sum=(l,f='amount')=>l.reduce((s,x)=>s+(+x[f]||0),0);
+const grp={Fuel:['Fuel'],'Service and repairs':['Service','Repairs','Tyres','Parts'],'Rego, WOF, RUC':['Rego','WOF / COF','RUC'],Other:null};const gOf=c=>Object.keys(grp).find(g=>grp[g]&&grp[g].includes(c))||'Other';
+let h='<div class="row"><select id="rp" class="search">'+Object.entries(P_).map(([k,v])=>'<option value="'+k+'"'+(k===pv?' selected':'')+'>'+v[2]+'</option>').join('')+'</select><select id="rv" class="search"><option value="">All vehicles</option>'+sortV().map(v=>'<option value="'+esc(v.id)+'"'+(v.id===vf?' selected':'')+'>'+esc(v.plate)+'</option>').join('')+'</select><button class="btn" id="copyRep">Copy report as spreadsheet</button></div>';
+h+='<div class="tiles">'+[[money(sum(ex)),'Total spend','var(--blue)'],[money(sum(ex.filter(e=>e.cat==='Fuel'))),'Fuel','var(--amber)'],[money(sum(ex.filter(e=>gOf(e.cat)==='Service and repairs'))),'Service and repairs','var(--green)'],[bd.length+' · '+sum(bd,'downDays')+' days','Breakdowns and days off road','var(--mute)'],[fi.length+' · '+money(sum(fi)),'Fines','var(--red)']].map(([n,l,c])=>'<div class="tile" style="--c:'+c+'"><b style="font-size:26px">'+esc(n)+'</b><span>'+l+'</span></div>').join('')+'</div>';
+const rows=(vf?D.vehicles.filter(v=>v.id===vf):sortV()).map(v=>{const e=ex.filter(x=>x.vehicle===v.id),o={plate:v.plate,make:v.make||''};for(const g in grp)o[g]=sum(e.filter(x=>gOf(x.cat)===g));o.breakdowns=sum(bd.filter(x=>x.vehicle===v.id),'cost');o.fines=sum(fi.filter(x=>x.vehicle===v.id));o.total=sum(e)+o.breakdowns+o.fines;o.nb=bd.filter(x=>x.vehicle===v.id).length;o.nf=fi.filter(x=>x.vehicle===v.id).length;return o}).sort((p,q)=>q.total-p.total);
+REP={label:P_[pv][2],rows,grp:Object.keys(grp)};
+h+='<h2>Cost by vehicle, '+P_[pv][2].toLowerCase()+'</h2>';
+h+=rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Vehicle</th>'+Object.keys(grp).map(g=>'<th>'+g+'</th>').join('')+'<th>Breakdown costs</th><th>Fines</th><th>Total</th></tr></thead><tbody>'+rows.map(o=>'<tr><td><b>'+esc(o.plate)+'</b><div class="sm">'+esc(o.make)+'</div></td>'+Object.keys(grp).map(g=>'<td>'+money(o[g])+'</td>').join('')+'<td>'+money(o.breakdowns)+(o.nb?' <span class="sm">('+o.nb+')</span>':'')+'</td><td>'+money(o.fines)+(o.nf?' <span class="sm">('+o.nf+')</span>':'')+'</td><td><b>'+money(o.total)+'</b></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Add vehicles to see reports.</div>';
+h+='<h2>Spend by category</h2>'+(ex.length?expSummary(ex):'<div class="empty">No expenses in this period.</div>');
+const un=D.fines.filter(f=>f.status==='Unpaid'&&(!vf||f.vehicle===vf));if(un.length)h+='<h2>Unpaid fines</h2><div class="scroll"><table class="stack"><thead><tr><th>Vehicle</th><th>Driver</th><th>Type</th><th>Amount</th><th>Pay by</th></tr></thead><tbody>'+un.map(f=>'<tr><td>'+esc(vName(f.vehicle))+'</td><td>'+esc(dName(f.driver))+'</td><td>'+esc(f.type)+'</td><td>'+money(f.amount)+'</td><td>'+pill(stD(f.due,14))+'</td></tr>').join('')+'</tbody></table></div>';
+const dr=D.drivers.filter(d=>d.status!=='Inactive').map(d=>({d,n:fi.filter(f=>f.driver===d.id).length,b:bd.filter(x=>x.driver===d.id).length})).filter(x=>x.n||x.b);
+if(dr.length)h+='<h2>Fines and breakdowns by driver</h2><div class="scroll"><table class="stack"><thead><tr><th>Driver</th><th>Fines</th><th>Breakdowns</th></tr></thead><tbody>'+dr.map(x=>'<tr><td>'+esc(x.d.name)+'</td><td>'+x.n+'</td><td>'+x.b+'</td></tr>').join('')+'</tbody></table></div>';
+$('#view').innerHTML=h}
+let REP=null;
+function copyRep(){if(!REP)return;const t=[['Fleet report: '+REP.label],['Vehicle','Make',...REP.grp,'Breakdown costs','Fines','Total','Breakdowns','Fines count'],...REP.rows.map(o=>[o.plate,o.make,...REP.grp.map(g=>o[g].toFixed(2)),o.breakdowns.toFixed(2),o.fines.toFixed(2),o.total.toFixed(2),o.nb,o.nf])].map(r=>r.join('\t')).join('\n');
+navigator.clipboard.writeText(t).then(()=>{$('#copyRep').textContent='Copied, paste into Excel'},()=>{$('#copyRep').textContent='Copy blocked by browser'})}
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hashPw(pw,salt,it){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:it},k,256))}
+function pwRules(pw){return[[pw.length>=6,'At least 6 characters'],[/[A-Z]/.test(pw),'At least one capital letter'],[(pw.match(/\d/g)||[]).length>=2,'At least two numbers']]}
+function pwScore(pw){if(!pw)return 0;let s=0;if(pw.length>=6)s++;if(pw.length>=10)s++;if(/[A-Z]/.test(pw)&&/[a-z]/.test(pw))s++;if((pw.match(/\d/g)||[]).length>=2)s++;if(/[^A-Za-z0-9]/.test(pw))s++;if(pw.length>=14)s++;if(/^(.)\1+$/.test(pw)||/password|123456|qwerty/i.test(pw))s=Math.min(s,1);return Math.max(1,Math.min(4,Math.round(s*4/6)))}
+const LV=[['','var(--line)'],['Weak','var(--red)'],['Fair','var(--amber)'],['Good','var(--blue)'],['Strong','var(--green)']];
+const unlocked=()=>{try{return sessionStorage.getItem('fleetOK')===me.id}catch(x){return false}};
+const markOK=()=>{try{sessionStorage.setItem('fleetOK',me.id)}catch(x){}};
+let AUTH=null,tries=0,waitTil=0;
+const EYE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYEX='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7c2 0 3.7.6 5.1 1.5M22 12s-3.5 7-10 7c-2 0-3.7-.6-5.1-1.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="M3 3l18 18"/></svg>';
+function eyes(L){for(const i of L.querySelectorAll('input[type=password]')){const w=document.createElement('span');w.className='pwrap';i.replaceWith(w);w.append(i);const b=document.createElement('button');b.type='button';b.className='eye';b.innerHTML=EYE;b.setAttribute('aria-label','Show password');b.onclick=()=>{const sh=i.type==='password';i.type=sh?'text':'password';b.innerHTML=sh?EYEX:EYE;b.setAttribute('aria-label',sh?'Hide password':'Show password');i.focus()};w.append(b)}}
+function lockBox(h){const L=$('#lock');L.innerHTML='<form class="form" id="lk" novalidate style="border-top-color:var(--red);max-width:460px"><h3>Fleet register</h3>'+h+'</form>';L.style.display='block';document.body.style.overflow='hidden';eyes(L);if(!window.matchMedia?.('(pointer:coarse)').matches)L.querySelector('input:not([readonly])')?.focus()}
+function unlock(){$('#lock').style.display='none';$('#lock').innerHTML='';document.body.style.overflow=''}
+async function gate(){if(!me||!me.id)return;if(!AUTH)lockBox('<p>Checking your account…</p>');
+try{const sn=await db.doc('data/users/'+me.id+'/auth').get();AUTH=sn.exists?sn.data():null}catch(x){unlock();return}
+if(!AUTH)return lockSet(false);if(unlocked())return unlock();lockLogin()}
+const userLine=()=>'<div class="grid"><label class="w">Username<input value="'+esc(me.email||me.name||'You')+'" readonly autocomplete="username"></label>';
+function lockLogin(){lockBox(userLine()+'<label class="w">Password<input type="password" id="pw1" autocomplete="current-password"></label></div><p id="lerr" style="color:var(--red);margin:10px 0 0"></p><div class="row" style="margin-top:12px"><button class="btn p" type="submit">Sign in</button><button class="btn" type="button" id="forgot">Forgot password</button></div>');
+$('#lk').onsubmit=async e=>{e.preventDefault();if(Date.now()<waitTil){$('#lerr').textContent='Too many tries. Wait 30 seconds.';return}
+const h=await hashPw($('#pw1').value,ub64(AUTH.salt),AUTH.iter);if(h===AUTH.hash){tries=0;markOK();unlock()}else{tries++;$('#pw1').value='';$('#lerr').textContent='That password is not right.';if(tries>=5){waitTil=Date.now()+30000;tries=0}}};
+$('#forgot').onclick=()=>lockSet(false,true)}
+function lockSet(change,forgot){if(!me||!me.id||mode!=='db')return;
+lockBox((forgot?'<p>You are signed in to claude.ai as yourself, so you can set a new password for the Fleet register here.</p>':change?'<p>Choose a new password for the Fleet register.</p>':'<p>Welcome. Set a password for the Fleet register. Your username is your email address.</p>')+userLine()+
+'<label class="w">New password<input type="password" id="pw1" autocomplete="new-password"></label><div class="w"><div style="height:10px;border-radius:5px;background:var(--line);overflow:hidden"><div id="pbar" style="height:100%;width:0;transition:width .2s"></div></div><div class="sm" id="plab" style="margin-top:4px">Strength</div><ul id="prul" style="margin:6px 0 0;padding-left:20px;font-size:14px"></ul></div>'+
+'<label class="w">Confirm password<input type="password" id="pw2" autocomplete="new-password"></label><div class="w" id="pmat" style="font-size:14px;font-weight:600;min-height:21px"></div></div><p id="lerr" style="color:var(--red);margin:10px 0 0"></p><div class="row" style="margin-top:12px"><button class="btn p" type="submit">Save password</button>'+(change?'<button class="btn" type="button" id="lkx">Cancel</button>':'')+(forgot?'<button class="btn" type="button" id="lkb">Back</button>':'')+'</div>');
+const upd=()=>{const pw=$('#pw1').value,sc=pwScore(pw),rl=pwRules(pw);$('#pbar').style.width=(sc*25)+'%';$('#pbar').style.background=LV[sc][1];$('#plab').textContent=pw?'Strength: '+LV[sc][0]:'Strength';
+$('#prul').innerHTML=rl.map(([ok,t])=>'<li style="color:'+(ok?'var(--green)':'var(--mute)')+'">'+(ok?'Done: ':'')+t+'</li>').join('');const p2=$('#pw2').value,pm=$('#pmat');if(!p2){pm.textContent='';}else if(p2===pw){pm.textContent='Passwords match';pm.style.color='var(--green)'}else{pm.textContent='Passwords do not match';pm.style.color='var(--red)'}};upd();$('#pw1').oninput=upd;$('#pw2').oninput=upd;
+if($('#lkx'))$('#lkx').onclick=unlock;if($('#lkb'))$('#lkb').onclick=lockLogin;
+$('#lk').onsubmit=async e=>{e.preventDefault();const pw=$('#pw1').value;if(pwRules(pw).some(x=>!x[0])){$('#lerr').textContent='The password needs at least 6 characters, one capital letter and two numbers.';return}
+if(pw!==$('#pw2').value){$('#lerr').textContent='The two passwords do not match.';return}
+const salt=crypto.getRandomValues(new Uint8Array(16)),it=150000;try{const a={salt:b64(salt),hash:await hashPw(pw,salt,it),iter:it,alg:'PBKDF2-SHA256',set:today()};
+await db.doc('data/users/'+me.id+'/auth').set(a);AUTH=a;const m=db.doc('members/'+me.id),sn=await m.get();await m.set({...(sn.exists?sn.data():{}),pwSet:today()});markOK();unlock()}catch(x){$('#lerr').textContent='Could not save: '+(x&&x.message||x)}}}
+async function save(e){if(editing&&(editing.k==='access'||editing.k==='invites')){e.preventDefault();return saveU(e)}e.preventDefault();const{k,id}=editing,s=S[k],fd=new FormData(e.target),o={};
+for(const[n,l,t,req]of s.fields){if(t==='checks'){o[n]=fd.getAll(n).map(String);continue}if(t==='check'){o[n]=fd.get(n)==='on';continue}if(t==='docs'){try{o[n]=JSON.parse(fd.get(n)||'[]')}catch(x){o[n]=[]}continue}
+let v=(fd.get(n)??'').toString().trim();if(t==='number'&&v!=='')v=Number(v);if(req&&v===''){$('#err').textContent=l+' is needed.';return}o[n]=v}
+if(document.querySelector('[data-up]')?.dataset.busy){$('#err').textContent='Wait for the upload to finish.';return}
+if(k==='vehicles'){o.plate=String(o.plate).toUpperCase().replace(/\s+/g,'');if(!o.svcKm&&o.svcEvery&&o.odo)o.svcKm=Number(o.odo)+Number(o.svcEvery)}
+if(k==='cards'&&o.use==='Pool card')o.driver='';if(k==='vehicles'&&o.use==='Pool vehicle')o.driver='';if(k==='cards'&&o.last4&&!/^\d{4}$/.test(o.last4)){$('#err').textContent='Enter only the last 4 digits of the card.';return}
+const nid=id||uid();o.updated=new Date().toISOString();if(me&&me.id)o.by=me.id;
+const vu=editing.vu&&fd.get('_vupd')==='on'&&o.vehicle?editing.vu:null;
+try{await put(k,nid,o);await syncAssign(k,nid,o);if(vu){const v=D.vehicles.find(x=>x.id===o.vehicle);if(v){const nv={...v,...vu,updated:o.updated};if(me&&me.id)nv.by=me.id;delete nv.id;await put('vehicles',v.id,nv)}}closeForm()}catch(x){$('#err').textContent='Could not save: '+(x&&x.message||x)}}
+
+const strip=x=>{const y={...x};delete y.id;y.updated=new Date().toISOString();return y};
+async function syncAssign(k,id,o){
+if(k==='drivers'){for(const v of [...D.vehicles]){const want=v.id===o.vehicle;if(want&&(v.driver!==id||(o.card&&v.card!==o.card)))await put('vehicles',v.id,strip({...v,driver:id,use:'Company vehicle',...(o.card?{card:o.card}:{})}));else if(!want&&v.driver===id)await put('vehicles',v.id,strip({...v,driver:''}))}
+for(const c of [...D.cards]){const want=c.id===o.card;if(want&&(c.driver!==id||(o.vehicle&&c.vehicle!==o.vehicle)))await put('cards',c.id,strip({...c,driver:id,use:'Assigned to a driver',...(o.vehicle?{vehicle:o.vehicle}:{})}));else if(!want&&c.driver===id)await put('cards',c.id,strip({...c,driver:''}))}
+for(const d of [...D.drivers]){if(d.id===id)continue;if(o.vehicle&&d.vehicle===o.vehicle)await put('drivers',d.id,strip({...d,vehicle:''}));if(o.card&&d.card===o.card)await put('drivers',d.id,strip({...d,card:''}))}}
+if(k==='vehicles'){for(const d of [...D.drivers]){const want=d.id===o.driver;if(want&&d.vehicle!==id)await put('drivers',d.id,strip({...d,vehicle:id}));else if(!want&&d.vehicle===id)await put('drivers',d.id,strip({...d,vehicle:''}))}
+for(const v of [...D.vehicles])if(v.id!==id&&o.driver&&v.driver===o.driver)await put('vehicles',v.id,strip({...v,driver:''}))}
+if(k==='cards'){for(const d of [...D.drivers]){const want=d.id===o.driver;if(want&&d.card!==id)await put('drivers',d.id,strip({...d,card:id}));else if(!want&&d.card===id)await put('drivers',d.id,strip({...d,card:''}))}}}
+async function put(k,id,o){if(k==='vehicles'&&o.odo!==''&&o.odo!=null&&!isNaN(+o.odo)){const old=D.vehicles.find(x=>x.id===id)||{};const lg=[...(o.odoLog||old.odoLog||[])];if(!lg.length&&old.odo!=null&&old.odo!==''&&+old.odo!==+o.odo)lg.push({d:old.odoDate||'',km:+old.odo});const last=lg[lg.length-1];if(!last||+last.km!==+o.odo)lg.push({d:o.odoDate||today(),km:+o.odo});o={...o,odoLog:lg.slice(-400)}}if(mode==='db')await db.doc(k+'/'+id).set(o);else{const i=D[k].findIndex(x=>x.id===id);const r={id,...o};i<0?D[k].push(r):D[k][i]=r;local(true);render()}}
+async function del(k,id){if(mode==='db'||k==='invites')await db.doc(k+'/'+id).delete();else{D[k]=D[k].filter(x=>x.id!==id);local(true);render()}}
+function local(w){try{if(w)localStorage.setItem('fleet',JSON.stringify(D));else{const s=JSON.parse(localStorage.getItem('fleet')||'null');if(s)for(const k in D)D[k]=s[k]||[]}}catch(e){}}
+
+function copy(){const h=location.hash.slice(1),s=S[h];if(!s)return;const t=[s.fields.map(f=>f[1]).join('\t'),...D[h].map(r=>s.fields.map(f=>{const c=document.createElement('div');c.innerHTML=cell(h,f,r);return c.textContent.replace(/\s+/g,' ')}).join('\t'))].join('\n');
+navigator.clipboard.writeText(t).then(()=>{$('#copy').textContent='Copied, paste into Excel'},()=>{$('#copy').textContent='Copy blocked by browser'})}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b)return;
+if(b.id==='addBtn')return b.dataset.k==='invite'?invForm():openForm(b.dataset.k);if(b.dataset.acc)return accForm(b.dataset.acc);if(b.dataset.inv)return invForm(b.dataset.inv);if(b.dataset.invite)return invForm(b.dataset.invite,true);if(b.id==='chpw')return lockSet(true);if(b.dataset.add)return openForm(b.dataset.add);
+if(b.id==='uplNew')return uplForm();if(b.dataset.uplread)return uplRead(b.dataset.uplread);if(b.dataset.upldel){if(!armed(b,'Tap again to delete'))return;return del('checkfiles',b.dataset.upldel)}if(b.id==='ckNew'){if(!D.vehicles.length)return note('Add a vehicle first.');return chkForm()}if(b.dataset.ckopen)return chkForm(b.dataset.ckopen);if(b.dataset.ckdl)return chkDownload(chkDoc(b.dataset.ckdl),CHK[b.dataset.ckdl].title+' - blank');if(b.dataset.ckp){const c=D.checks.find(x=>x.id===b.dataset.ckp);if(c)return chkDownload(chkDoc(c.kind,c),CHK[c.kind].title+' '+(vName(c.vehicle)||'')+' '+(c.date||''))}
+if(b.dataset.ed){e.preventDefault();return openForm(b.dataset.ed,b.dataset.id)}
+if(b.id==='cancel'){if(ctl)ctl.abort();return closeForm()}if(b.id==='scanBtn'||b.dataset.scan)return $('#scanFile').click();if(b.id==='mylic')return myLic();if(b.id==='readlic')return readLic(b);if(b.dataset.rm){const h=b.closest('[data-docs]').querySelector('input[type=hidden]');const a=JSON.parse(h.value).filter(x=>x.id!==b.dataset.rm);h.value=JSON.stringify(a);b.closest('.files').innerHTML=docList(a);return}if(b.id==='copy')return copy();if(b.id==='copyRep')return copyRep();
+if(b.id==='del'){if(delArm!==editing.id){delArm=editing.id;b.textContent='Tap again to delete';return}const{k,id}=editing;del(k,id).then(closeForm,x=>{$('#err').textContent='Could not delete: '+(x&&x.message||x)})}});
+document.addEventListener('submit',e=>{if(e.target.id==='f')save(e)});
+document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='fv'||t.id==='rp'||t.id==='rv')render();if(t.id==='scanFile'&&t.files[0]){const f=t.files[0];t.value='';scan(f)}if(t.dataset.up)upFiles(t);if(t.name==='use')poolUI()});
+function poolUI(){const f=$('#f');if(!f||!f.elements.namedItem('use')||!f.elements.namedItem('driver'))return;const p=/^Pool/.test(f.elements.namedItem('use').value),d=f.elements.namedItem('driver');d.disabled=p;if(p)d.value='';d.closest('label').style.opacity=p?.5:1}
+let dragN=0;addEventListener('dragenter',e=>{if(!sample||editing||!e.dataTransfer?.types?.includes('Files'))return;dragN++;$('#drop').style.display='grid'});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').style.display='none'}});
+addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{if(!e.dataTransfer?.files?.length)return;e.preventDefault();dragN=0;$('#drop').style.display='none';
+const up=e.target.closest&&e.target.closest('[data-docs]');if(up&&editing){const i=up.querySelector('[data-up]');if(i){upFiles(i,e.dataTransfer.files)}return}
+if(sample&&!editing)scan(e.dataTransfer.files[0])});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&editing)closeForm()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&editing&&editing.k!=='busy')closeForm()});
+addEventListener('hashchange',()=>{q='';render()});
+
+function armed(b,msg){if(b.dataset.arm==='1'){b.dataset.arm='';return true}b.dataset.arm='1';const t=b.textContent;b.textContent=msg;setTimeout(()=>{if(b.dataset.arm==='1'){b.dataset.arm='';b.textContent=t}},4000);return false}
+let tripDraft=null;
+const myName=()=>me?(me.name||me.email||''):'';
+const tripOpen=vid=>D.trips.find(t=>t.vehicle===vid&&!t.in);
+const myTrip=()=>D.trips.filter(t=>!t.in&&me&&me.id&&t.uid===me.id).sort((a,b)=>(b.out||'').localeCompare(a.out||''))[0];
+const fmtW=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?'':d.toLocaleString('en-NZ',{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})};
+const dur=(a,b)=>{const m=Math.max(0,Math.round(((b?new Date(b):new Date())-new Date(a))/6e4));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'};
+const gmUrl=t=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([t.company,t.address].filter(Boolean).join(', '));
+const isHeavy=v=>v&&/heavy/i.test(v.type||'');
+function tripBtn(){const jb=$('#jobsBtn');if(jb){const t=today(),n=D.jobs.filter(j=>(j.date===t&&!j.finish)||(j.start&&!j.finish)).length;jb.textContent='Deliveries and collections'+(n?' ('+n+' today)':'')}const b=$('#tripBtn');if(!b)return;const t=myTrip();if(t){b.textContent='Sign in '+(vName(t.vehicle)||'vehicle');b.dataset.tin=t.id;$('#tripState').textContent='You have '+(vName(t.vehicle)||'a vehicle')+' out since '+fmtW(t.out)}else{b.textContent='Sign out a vehicle';delete b.dataset.tin;const n=D.trips.filter(x=>!x.in).length;$('#tripState').textContent=n?n+' vehicle'+(n==1?' is':'s are')+' out right now':'Vehicle sign out and in'}}
+function trips(){const mine=myTrip();let h='<h2>Sign in/out</h2>';
+if(mine)h+='<div class="tripnow"><b style="font-size:20px">You have '+esc(vName(mine.vehicle))+' out</b><p style="margin:4px 0">Since '+esc(fmtW(mine.out))+' · '+esc(dur(mine.out))+(mine.company?' · <a href="'+esc(gmUrl(mine))+'" target="_blank" rel="noopener">'+esc(mine.company)+'</a>':'')+'</p><button class="btn p" data-tin="'+esc(mine.id)+'" style="font-size:18px">Sign it back in</button></div>';
+h+='<section class="panel"><h2>Pick a vehicle</h2><p class="sm">Tap a vehicle to sign it out. The time is logged for you when you sign out and when you sign back in.</p><div class="vpick">'+sortV().map(v=>{const t=tripOpen(v.id),m=t&&mine&&t.id===mine.id;return '<button class="vbtn'+(t?(m?' mine':' out'):'')+'" '+(t?'data-tin="'+esc(t.id)+'"':'data-tout="'+esc(v.id)+'"')+'><b>'+esc(v.plate)+'</b><span>'+esc([v.make,v.type].filter(Boolean).join(' · '))+'</span>'+(t?pill([m?'soon':'over',(m?'Out with you':'Out with '+(t.name||'someone'))+' since '+fmtW(t.out)]):pill(['ok','Available']))+(isHeavy(v)?'<span class="sm">Class 2 licence required</span>':'')+'</button>'}).join('')+'</div>'+(D.vehicles.length?'':'<div class="empty">No vehicles yet.</div>')+'</section>';
+const rows=[...D.trips].sort((a,b)=>(b.out||'').localeCompare(a.out||'')).slice(0,200);
+h+='<h2>Trip log</h2>'+(rows.length?'<div class="scroll"><table class="stack"><thead><tr><th>Vehicle</th><th>Driver</th><th>Signed out</th><th>Signed in</th><th>Time out</th><th>Reason</th><th>Company visited</th><th>Km</th><th>Fuel and keys</th><th>Notes</th><th></th></tr></thead><tbody>'+rows.map(t=>{const km=t.inOdo&&t.outOdo?(+t.inOdo-+t.outOdo):'';return '<tr><td>'+esc(vName(t.vehicle))+'</td><td>'+esc(t.name||'')+'</td><td>'+esc(fmtW(t.out))+'</td><td>'+(t.in?esc(fmtW(t.in)):pill(['soon','Still out']))+'</td><td>'+esc(dur(t.out,t.in))+'</td><td>'+esc(t.reason||'')+'</td><td>'+(t.company||t.address?'<a href="'+esc(gmUrl(t))+'" target="_blank" rel="noopener">'+esc(t.company||t.address)+'</a>'+(t.company&&t.address?'<div class="sm">'+esc(t.address)+'</div>':''):'')+'</td><td>'+(km!==''&&km>=0?esc(km.toLocaleString('en-NZ')):'')+'</td><td>'+(t.in?esc((t.fuel==='yes'?'Fuelled':t.fuel==='no'?'Not fuelled':'')+(t.keys?(' · keys '+(t.keys==='yes'?'returned':'not returned')):'')):'')+'</td><td>'+esc(t.notes||'')+'</td><td>'+(admin||(me&&t.uid===me.id)?'<button class="btn" data-tdel="'+esc(t.id)+'">Delete</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">No trips logged yet.</div>');
+$('#view').innerHTML=h}
+function tripOut(vid){const v=D.vehicles.find(x=>x.id===vid);if(!v)return;const t=tripOpen(vid);if(t)return tripIn(t.id);
+location.hash='trips';tripDraft={vehicle:vid,name:myName(),reason:'',company:'',address:'',outOdo:''};
+const drv=D.drivers.find(d=>me&&d.uid===me.id);const c2=drv&&(drv.licClasses||[]).some(x=>/^[2-5]/.test(x));
+const places=[...new Map(D.trips.filter(t=>t.company).map(t=>[t.company.toLowerCase(),t])).values()];
+let h='<h2>Sign out '+esc(v.plate)+'</h2><p class="sm">'+esc([v.make,v.type].filter(Boolean).join(' · '))+'</p>';
+if(isHeavy(v))h+='<p style="background:#fff4d6;color:#7a5200;border-radius:10px;padding:10px 14px;font-weight:700">'+esc(v.plate)+' may only be driven by staff holding a Class 2 licence.'+(drv&&!c2?' Your licence record does not show Class 2.':'')+'</p>';
+h+='<div class="grid"><label>Your name<input id="toName" value="'+esc(tripDraft.name)+'"></label><label>Odometer now (km, optional)<input id="toOdo" type="number" inputmode="numeric" placeholder="'+esc(v.odo?(+v.odo).toLocaleString('en-NZ')+' last read':'')+'"></label></div>'
++'<label style="display:block;margin-top:12px">Why are you taking it?<textarea id="toReason" rows="2" placeholder="For example: deliver joinery to site, pick up materials"></textarea></label>'
++'<div class="grid" style="margin-top:12px"><label>Company or place you are visiting<input id="toCo" list="coList" autocomplete="off" placeholder="Start typing a company name"></label><label>Address (optional)<input id="toAddr" placeholder="Street and suburb"></label></div><datalist id="coList">'+places.map(t=>'<option value="'+esc(t.company)+'">'+esc(t.address||'')+'</option>').join('')+'</datalist>'
++'<p style="margin:8px 0"><a id="toMap" class="btn" href="https://www.google.com/maps" target="_blank" rel="noopener">Find it on Google Maps</a></p><p class="sm" style="margin-top:0">Google Maps opens in a new tab so you can check the place and copy the address back here.</p>'
++'<p class="sm">The sign-out time is logged when you tap Sign out now.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn p" id="toSave" style="font-size:18px">Sign out now</button><button class="btn" id="toCancel">Cancel</button></div><p id="toErr" style="color:var(--red)"></p>';
+$('#view').innerHTML=h;scrollTo(0,0);const g=x=>$('#'+x);
+const upd=()=>{const q=[g('toCo').value,g('toAddr').value].filter(Boolean).join(', ');g('toMap').href=q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q):'https://www.google.com/maps';g('toMap').textContent=q?'Show it on Google Maps':'Find it on Google Maps'};
+g('toCo').oninput=()=>{const m=places.find(t=>t.company.toLowerCase()===g('toCo').value.trim().toLowerCase());if(m&&!g('toAddr').value)g('toAddr').value=m.address||'';upd()};g('toAddr').oninput=upd;
+g('toCancel').onclick=()=>{tripDraft=null;trips()};
+g('toSave').onclick=async()=>{if(tripOpen(vid)){g('toErr').textContent='Someone has just signed this vehicle out.';return}const name=g('toName').value.trim();if(!name){g('toErr').textContent='Add your name.';return}
+const o={vehicle:vid,uid:(me&&me.id)||'',name,out:new Date().toISOString(),outOdo:g('toOdo').value?+g('toOdo').value:'',reason:g('toReason').value.trim(),company:g('toCo').value.trim(),address:g('toAddr').value.trim(),in:''};
+g('toSave').disabled=true;try{await put('trips',uid(),o);tripDraft=null;trips();tripBtn()}catch(e){g('toSave').disabled=false;g('toErr').textContent='Could not save: '+(e&&e.message||e)}}}
+function tripIn(id){const t=D.trips.find(x=>x.id===id);if(!t)return;const v=D.vehicles.find(x=>x.id===t.vehicle)||{};location.hash='trips';tripDraft={...t,fuel:'',keys:''};
+let h='<h2>Sign in '+esc(v.plate||'vehicle')+'</h2><p>Out with '+esc(t.name||'')+' since '+esc(fmtW(t.out))+' ('+esc(dur(t.out))+')'+(t.reason?'<br>'+esc(t.reason):'')+(t.company?'<br><a href="'+esc(gmUrl(t))+'" target="_blank" rel="noopener">'+esc(t.company)+'</a>':'')+'</p>';
+if(me&&me.id&&t.uid&&t.uid!==me.id)h+='<p class="sm">You are signing this in for '+esc(t.name||'someone else')+'.</p>';
+h+='<div class="grid"><label>Odometer now (km)<input id="tiOdo" type="number" inputmode="numeric" placeholder="'+esc(t.outOdo?'Was '+(+t.outOdo).toLocaleString('en-NZ')+' at sign out':'')+'"></label></div>'
++'<div class="grid" style="margin-top:12px"><div><div style="font-weight:600;margin-bottom:6px">Fuelled up?</div><div class="yn" data-yn="fuel"><button type="button" data-v="yes">Yes</button><button type="button" data-v="no">No</button></div></div><div><div style="font-weight:600;margin-bottom:6px">Keys returned?</div><div class="yn" data-yn="keys"><button type="button" data-v="yes">Yes</button><button type="button" data-v="no">No</button></div></div></div>'
++'<label style="display:block;margin-top:12px">Damage, warning lights or faults<textarea id="tiNotes" rows="2" placeholder="Leave empty if there is nothing to report"></textarea></label>'
++'<p class="sm">The sign-in time is logged when you tap Sign in now. Tell the office straight away about any damage or fault.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn p" id="tiSave" style="font-size:18px">Sign in now</button><button class="btn" id="tiCancel">Cancel</button></div><p id="tiErr" style="color:var(--red)"></p>';
+$('#view').innerHTML=h;scrollTo(0,0);const g=x=>$('#'+x);
+$('#view').querySelectorAll('.yn button').forEach(b=>b.onclick=()=>{const k=b.parentNode.dataset.yn;tripDraft[k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+g('tiCancel').onclick=()=>{tripDraft=null;trips()};
+g('tiSave').onclick=async()=>{const cur=D.trips.find(x=>x.id===id);if(cur&&cur.in){tripDraft=null;return trips()}const io=g('tiOdo').value;if(io&&t.outOdo&&+io<+t.outOdo){g('tiErr').textContent='The odometer is lower than at sign out. Check the reading.';return}
+const o={...t,in:new Date().toISOString(),inOdo:io?+io:'',fuel:tripDraft.fuel||'',keys:tripDraft.keys||'',notes:g('tiNotes').value.trim(),inBy:myName()};delete o.id;g('tiSave').disabled=true;
+try{await put('trips',id,o);if(io&&v.id&&(!v.odo||+io>+v.odo)){const vo={...v};delete vo.id;vo.odo=+io;vo.odoDate=today();await put('vehicles',v.id,vo)}tripDraft=null;trips();tripBtn()}catch(e){g('tiSave').disabled=false;g('tiErr').textContent='Could not save: '+(e&&e.message||e)}}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+if(b.id==='tripBtn'){if(b.dataset.tin)return tripIn(b.dataset.tin);tripDraft=null;location.hash='trips';if((location.hash.slice(1))==='trips')trips();return}
+if(b.dataset.tout)return tripOut(b.dataset.tout);if(b.dataset.tin)return tripIn(b.dataset.tin);
+if(b.dataset.tdel){if(!armed(b,'Tap again'))return;return del('trips',b.dataset.tdel)}
+if(b.dataset.paper)return paperDl(+b.dataset.paper,b);if(b.dataset.ckveh)return chkForm(null,b.dataset.ckveh)});
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='trips'&&tripDraft)tripDraft=null});
+
+let jobView=null;
+const JF=[['type','Delivery or collection','select',['Delivery','Collection']],['date','Date','date'],['time','Time or window','text'],['ref','Job / site ref','text'],['po','PO number','text'],['company','Company or site','text'],['address','Address','text'],['contact','Contact person','text'],['phone','Contact phone','text'],['vehicle','Vehicle','vehicle'],['driver','Driver','text'],['items','What is being delivered or collected','area'],['notes','Notes','area']];
+const jobSt=j=>j.finish?['ok','Done']:j.start?['soon','In progress']:['','Scheduled'];
+const dirUrl=j=>'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent([j.company,j.address].filter(Boolean).join(', '));
+const jActs=j=>{const i=esc(j.id),b=(a,l,c)=>'<button class="btn'+(c?' '+c:'')+'" data-jact="'+a+'" data-jid="'+i+'">'+l+'</button>';return '<div class="jacts">'+(!j.start?b('start','Start job','p'):!j.finish?b('finish','Finish job','p'):'')+(j.address||j.company?'<a class="btn" href="'+esc(dirUrl(j))+'" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center">Directions</a>':'')+b('photo','Add photo')+(j.pod?b('open','View POD'):b('pod','Sign POD'))+'</div>'};
+async function jAct(a,id,btn){const j=D.jobs.find(x=>x.id===id);if(!j)return;if(a==='open')return jobOpen(id);if(a==='pod')return podForm(id);if(a==='photo'){jobOpen(id);const el=$('#jPhIn');if(el)el.click();return}
+const o={...j};delete o.id;const now=new Date().toISOString();if(a==='start'){o.start=now;o.startBy=myName()}else if(a==='finish'){o.finish=now;o.finishBy=myName()}else return;btn.disabled=true;btn.textContent='Saving…';try{await put('jobs',id,o);jobs();if(a==='finish')note('Job finished. It has moved to Completed jobs.')}catch(x){btn.disabled=false;btn.textContent=a==='start'?'Start job':'Finish job';note('Could not save: '+(x&&x.message||x))}}
+
+let jdF={from:'',to:'',type:'',driver:'',q:''},jQ='';
+const jText=j=>[j.type,j.company,j.ref,j.po,j.address,j.contact,j.phone,j.driver,j.startBy,j.finishBy,j.vehicle?vName(j.vehicle):'',j.items,j.notes,j.pod&&j.pod.name,j.pod&&j.pod.company,j.pod&&j.pod.note,j.date,fmtD(j.date)].filter(Boolean).join(' ').toLowerCase();
+const jMatch=(j,q)=>q.toLowerCase().split(/\s+/).filter(Boolean).every(w=>jText(j).includes(w));
+const jMins=j=>j.start&&j.finish?Math.max(0,Math.round((new Date(j.finish)-new Date(j.start))/6e4)):0;
+const hm=m=>m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min';
+const jDay=j=>(j.finish||'').slice(0,10)||j.date||'';
+const jdRow=j=>'<button class="job jdrow'+(j.type==='Collection'?' coll':'')+'" data-jopen="'+esc(j.id)+'"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc((j.type||'Job')+(j.company?': '+j.company:''))+'</b>'+pill(j.pod?['ok','POD signed']:['soon','No POD'])+'</div><div>Finished '+esc(fmtW(j.finish))+(j.start?' · '+esc(hm(jMins(j))):'')+'</div><div class="sm">'+esc([j.ref?'Job '+j.ref:'',j.po?'PO '+j.po:'',j.driver||j.finishBy,(j.photos||[]).length?j.photos.length+' photo'+(j.photos.length==1?'':'s'):''].filter(Boolean).join(' · '))+'</div></button>';
+function jdList(){const q=jdF.q.toLowerCase();return D.jobs.filter(j=>j.finish).filter(j=>{const d=jDay(j);if(jdF.from&&d<jdF.from)return false;if(jdF.to&&d>jdF.to)return false;if(jdF.type&&j.type!==jdF.type)return false;if(jdF.driver&&(j.driver||j.finishBy||'')!==jdF.driver)return false;if(q&&!jMatch(j,q))return false;return true}).sort((a,b)=>(b.finish||'').localeCompare(a.finish||''))}
+function jobsDone(){jobView=null;const L=jdList(),all=D.jobs.filter(j=>j.finish),drv=[...new Set(all.map(j=>j.driver||j.finishBy).filter(Boolean))].sort();
+const tm=L.reduce((a,j)=>a+jMins(j),0),nPod=L.filter(j=>j.pod).length,nDel=L.filter(j=>j.type!=='Collection').length;
+let h='<h2>Completed jobs</h2><p class="sm">Jobs move here once they are finished. Tap one to see its times, photos and proof of delivery.</p>';
+h+='<section class="panel"><div class="grid"><label>From<input type="date" id="jdFrom" value="'+esc(jdF.from)+'"></label><label>To<input type="date" id="jdTo" value="'+esc(jdF.to)+'"></label><label>Type<select id="jdType"><option value="">All</option>'+['Delivery','Collection'].map(x=>'<option'+(jdF.type===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label><label>Driver<select id="jdDrv"><option value="">All</option>'+drv.map(x=>'<option'+(jdF.driver===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label><label>Search<input id="jdQ" type="search" placeholder="Company, PO, job ref, item" value="'+esc(jdF.q)+'"></label></div>'
++'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-jdq="week">This week</button><button class="btn" data-jdq="month">This month</button><button class="btn" data-jdq="all">All time</button></div></section>';
+h+='<div class="jdsum">'+[[L.length,'Jobs done'],[nDel+' / '+(L.length-nDel),'Deliveries / collections'],[hm(tm),'Time on jobs'],[(L.length?Math.round(nPod/L.length*100):0)+'%','Signed POD']].map(([a,b])=>'<div class="panel"><div style="font-size:24px;font-weight:700">'+esc(String(a))+'</div><div class="sm">'+b+'</div></div>').join('')+'</div>';
+if(L.length)h+='<div class="jbig"><button class="btn p" id="jdCsv">Download report (Excel CSV)</button></div><p class="sm" id="jdMsg"></p>';
+h+=L.length?L.map(jdRow).join(''):'<div class="empty">'+(all.length?'No completed jobs match these filters.':'No completed jobs yet. When a driver taps Finish job, the job moves here.')+'</div>';
+$('#view').innerHTML=h;const g=x=>$('#'+x);
+const re=()=>{jdF={from:g('jdFrom').value,to:g('jdTo').value,type:g('jdType').value,driver:g('jdDrv').value,q:g('jdQ').value.trim()};jobsDone()};
+for(const x of ['jdFrom','jdTo','jdType','jdDrv'])g(x).onchange=re;g('jdQ').onchange=re;
+for(const b of document.querySelectorAll('[data-jdq]'))b.onclick=()=>{const t=today(),d=new Date(t+'T00:00:00');let f='';if(b.dataset.jdq==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7));f=d.toISOString().slice(0,10)}else if(b.dataset.jdq==='month')f=t.slice(0,8)+'01';jdF.from=f;jdF.to=b.dataset.jdq==='all'?'':t;jobsDone()};
+if(g('jdCsv'))g('jdCsv').onclick=()=>jdCsv(L)}
+async function jdCsv(L){const msg=$('#jdMsg'),dl=await getDl();if(!dl){msg.textContent='Downloads are not available in this view.';return}
+const c=v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)||/^[=+\-@]/.test(v)?'"'+(/^[=+\-@]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"':v};
+const head=['Finished','Type','Company or site','Job / site ref','PO number','Address','Driver','Vehicle','Started','Started by','Finished by','Minutes on job','POD signed by','POD company','POD time','Good condition','Photos','What','Notes'];
+const rows=L.map(j=>[fmtW(j.finish),j.type,j.company,j.ref,j.po,j.address,j.driver,j.vehicle?vName(j.vehicle):'',j.start?fmtW(j.start):'',j.startBy,j.finishBy,jMins(j),j.pod?j.pod.name:'',j.pod?j.pod.company:'',j.pod?fmtW(j.pod.at):'',j.pod?(j.pod.good?'Yes':'No'):'',(j.photos||[]).length,j.items,j.notes]);
+const data='﻿'+[head,...rows].map(r=>r.map(c).join(',')).join('\r\n');
+const nm='Completed jobs '+(jdF.from||'all')+(jdF.to?' to '+jdF.to:'')+'.csv';
+try{const r=await dl.save({filename:nm,data});msg.textContent=r&&r.status==='saved'?'Saved '+nm:'Download cancelled.'}catch(x){msg.textContent='Could not download: '+(x&&x.message||x)}}
+function jobs(){const t=today(),all=[...D.jobs].sort((a,b)=>((a.date||'9')+(a.time||'')).localeCompare((b.date||'9')+(b.time||'')));
+const card=j=>{const st=jobSt(j);return '<div class="job'+(j.type==='Collection'?' coll':'')+(j.finish?' done':'')+'"><button class="jhead" data-jopen="'+esc(j.id)+'"><div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc((j.type||'Job')+(j.company?': '+j.company:''))+'</b>'+pill([st[0]||'soon',st[1]])+'</div><div>'+esc([fmtD(j.date),j.time].filter(Boolean).join(' · '))+'</div><div class="sm">'+esc([j.ref?'Job '+j.ref:'',j.po?'PO '+j.po:'',j.address].filter(Boolean).join(' · '))+'</div>'+(j.driver||j.vehicle?'<div class="sm">'+esc([j.driver,j.vehicle?vName(j.vehicle):''].filter(Boolean).join(' · '))+'</div>':'')+((j.pod||(j.photos||[]).length)?'<div class="sm">'+esc([j.pod?'Proof of '+podWord(j)+' signed by '+(j.pod.name||''):'',(j.photos||[]).length?(j.photos.length+' photo'+(j.photos.length==1?'':'s')):''].filter(Boolean).join(' · '))+'</div>':'')+'</button>'+jActs(j)+'</div>'};
+const open=all.filter(j=>!j.finish),todayJ=open.filter(j=>j.date===t||j.start),tm=(()=>{const d=new Date();d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())})(),tomJ=open.filter(j=>!todayJ.includes(j)&&j.date===tm),next=open.filter(j=>!todayJ.includes(j)&&!tomJ.includes(j)&&(!j.date||j.date>t)),past=open.filter(j=>!todayJ.includes(j)&&!tomJ.includes(j)&&!next.includes(j)),nDone=all.length-open.length;
+let h='<h2>Job schedule</h2><section class="panel" style="padding:10px 12px"><input id="jQ" type="search" placeholder="Search current and completed jobs: company, PO, job ref, item, driver" value="'+esc(jQ)+'" style="width:100%;font-size:17px;min-height:48px" autocomplete="off"></section><div id="jRes"></div><div id="jLists">';
+
+h+='<h2>Today'+(todayJ.length?' ('+todayJ.length+')':'')+'</h2>'+(todayJ.length?todayJ.map(card).join(''):'<div class="empty">No jobs today.</div>');
+h+='<h2>Tomorrow'+(tomJ.length?' ('+tomJ.length+')':'')+'</h2>'+(tomJ.length?tomJ.map(card).join(''):'<div class="empty">No jobs tomorrow.</div>');
+h+='<h2>Coming up'+(next.length?' ('+next.length+')':'')+'</h2>'+(next.length?next.map(card).join(''):'<div class="empty">Nothing else scheduled.</div>');
+if(past.length)h+='<h2>Missed, not finished</h2><p class="sm">These dates have passed and the job was never finished. Open one to finish it, change the date or delete it.</p>'+past.map(card).join('');h+='<p style="margin-top:16px"><a class="btn" href="#jobsdone">Completed jobs ('+nDone+')</a></p></div>';if(admin)h+='<section class="panel" style="margin-top:20px;border-top:6px solid var(--blue)"><h2>Add a delivery or collection</h2><p class="sm">Drop in the delivery or collection sheet. Claude reads the job / site ref, PO number, address and details into the job, and you can check and change them before saving.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn p" id="jobNew">Add from a document</button><button class="btn" id="jobBlank">Type it in</button></div></section>';
+$('#view').innerHTML=h;const qi=$('#jQ');const run=()=>{jQ=qi.value.trim();const res=$('#jRes'),ls=$('#jLists');if(!jQ){res.innerHTML='';ls.style.display='';return}ls.style.display='none';const cur=all.filter(j=>!j.finish&&jMatch(j,jQ)),dn=all.filter(j=>j.finish&&jMatch(j,jQ)).sort((a,b)=>(b.finish||'').localeCompare(a.finish||''));res.innerHTML='<h2>Current jobs ('+cur.length+')</h2>'+(cur.length?cur.map(card).join(''):'<div class="empty">No current jobs match.</div>')+'<h2>Completed jobs ('+dn.length+')</h2>'+(dn.length?dn.slice(0,100).map(jdRow).join(''):'<div class="empty">No completed jobs match.</div>')};qi.oninput=run;if(jQ)run()}
+function jobForm(id,fromDoc){if(!admin)return;const j=id?D.jobs.find(x=>x.id===id)||{}:{type:'Delivery',date:today()};editing={k:'job'};
+$('#modal').innerHTML='<form class="form" id="jobF"><h3>'+(id?'Edit job':'New job')+'</h3>'+(fromDoc||!id?'<label class="w" style="display:block;margin-bottom:10px">Delivery or collection sheet<input type="file" id="jFile" multiple accept="image/*,application/pdf,.pdf,.doc,.docx,.xls,.xlsx,.txt"></label><p class="sm" id="jAi">'+(sample?'Claude reads PDFs and photos and fills in the job below. Word and Excel files are saved but not read.':'Claude can\'t read files in this view, so fill in the job below.')+'</p>':'')
++'<div class="grid">'+JF.map(([k,l,t,o])=>t==='area'?'':'<label>'+l+(t==='select'?'<select name="'+k+'">'+o.map(x=>'<option'+(j[k]===x?' selected':'')+'>'+x+'</option>').join('')+'</select>':t==='vehicle'?'<select name="vehicle"><option value="">Not set</option>'+sortV().map(v=>'<option value="'+esc(v.id)+'"'+(j.vehicle===v.id?' selected':'')+'>'+esc(v.plate+(v.make?' · '+v.make:''))+'</option>').join('')+'</select>':'<input name="'+k+'" type="'+(t==='date'?'date':'text')+'"'+(k==='driver'?' list="jDrv"':'')+' value="'+esc(j[k]||'')+'">')+'</label>').join('')+'</div><datalist id="jDrv">'+D.drivers.map(d=>'<option value="'+esc(d.name)+'">').join('')+'</datalist>'
++JF.filter(f=>f[2]==='area').map(([k,l])=>'<label class="w" style="display:block;margin-top:10px">'+l+'<textarea name="'+k+'" rows="3">'+esc(j[k]||'')+'</textarea></label>').join('')
++'<div class="files" id="jFiles"></div><p id="jErr" style="color:var(--red)"></p><div class="row"><button class="btn p" type="submit" id="jGo">Save job</button><button class="btn" type="button" id="jCancel">Cancel</button></div></form>';
+$('#modal').style.display='block';$('#jCancel').onclick=closeForm;let files=[...(j.files||[])];
+const showF=()=>{$('#jFiles').innerHTML=files.length?'<p class="sm">Attached: '+files.map(f=>esc(f.name)).join(', ')+'</p>':''};showF();
+const F=$('#jobF');
+if($('#jFile'))$('#jFile').onchange=async()=>{const fs=[...$('#jFile').files];if(!fs.length)return;if(!assets){$('#jErr').textContent='Uploads are not available in this view.';return}$('#jGo').disabled=true;
+try{for(const f of fs){$('#jAi').textContent='Uploading '+f.name+'…';const r=await assets.upload(f,{type:f.type||typeOf(f)});FILES[r.id]=f;files.push({id:r.id,name:f.name,type:r.contentType||f.type})}showF();
+const rd=fs.filter(isReadable);if(sample&&rd.length){$('#jAi').textContent='Claude is reading the sheet…';let imgs=[];for(const f of rd){imgs.push(...await toImages(f));if(imgs.length>=3)break}
+const r=await sample.json('You read delivery and collection sheets for Complete, a New Zealand joinery and construction company. Today is '+today()+'. Read the sheet in the images and reply with only one JSON object: {"type":"Delivery" or "Collection","date":"YYYY-MM-DD or empty","time":"time or window as written, or empty","ref":"job or site reference","po":"purchase order number","company":"company or site to go to","address":"full street address to go to","contact":"contact person","phone":"contact phone","items":"what is being delivered or collected, short","notes":"other instructions for the driver, short"}. Use an empty string for anything not on the sheet. Never copy bank account or card numbers.',{images:imgs.slice(0,3)});
+let n=0;for(const k of ['type','date','time','ref','po','company','address','contact','phone','items','notes']){let v=r&&r[k];if(v==null||v==='')continue;v=String(v).slice(0,600);const el=F.elements.namedItem(k);if(!el)continue;if(k==='type'&&!/^(Delivery|Collection)$/.test(v))continue;if(k==='date'&&!/^\d{4}-\d\d-\d\d$/.test(v))continue;if(!el.value||el.value===(k==='date'?today():k==='type'?'Delivery':'')){el.value=v;n++}}
+$('#jAi').textContent=n?'Claude filled in '+n+' field'+(n==1?'':'s')+' from the sheet. Check them before saving.':'Claude could not find the job details on the sheet. Fill them in below.'}else $('#jAi').textContent='File attached.'}catch(x){$('#jAi').textContent='Could not read the file: '+(x&&x.message||x)}$('#jGo').disabled=false};
+F.onsubmit=async e=>{e.preventDefault();const o={...j};delete o.id;for(const [k] of JF){const el=F.elements.namedItem(k);if(el)o[k]=el.value.trim()}o.files=files;if(!o.company&&!o.address&&!o.ref){$('#jErr').textContent='Add at least a job ref, company or address.';return}o.updated=new Date().toISOString();if(!id){o.created=o.updated;o.by=myName()}
+$('#jGo').disabled=true;try{const nid=id||uid();await put('jobs',nid,o);closeForm();if(jobView)jobOpen(nid);else jobs()}catch(x){$('#jGo').disabled=false;$('#jErr').textContent='Could not save: '+(x&&x.message||x)}}}
+function jobOpen(id){const j=D.jobs.find(x=>x.id===id);if(!j){jobView=null;return jobs()}jobView=id;if(location.hash.slice(1)!=='jobsdone')location.hash='jobs';const st=jobSt(j);
+let h='<p><button class="btn" id="jBack">'+(location.hash.slice(1)==='jobsdone'?'Back to completed jobs':'Back to the schedule')+'</button></p><h2 style="margin-bottom:4px">'+esc((j.type||'Job')+(j.company?': '+j.company:''))+'</h2><p style="margin:0 0 8px">'+pill([st[0]||'soon',st[1]])+' '+esc([fmtD(j.date),j.time].filter(Boolean).join(' · '))+'</p>';
+h+='<div class="grid">'+[['Job / site ref',j.ref],['PO number',j.po],['Address',j.address],['Contact',[j.contact,j.phone].filter(Boolean).join(' · ')],['Vehicle',j.vehicle?vName(j.vehicle):''],['Driver',j.driver]].filter(x=>x[1]).map(([a,b])=>'<div><div class="sm">'+a+'</div><div style="font-weight:600;font-size:17px">'+esc(b)+'</div></div>').join('')+'</div>';
+if(j.items)h+='<p><b>What:</b> '+esc(j.items)+'</p>';if(j.notes)h+='<p><b>Notes:</b> '+esc(j.notes)+'</p>';
+h+='<div class="jbig">'+(j.address||j.company?'<a class="btn" href="'+esc(dirUrl(j))+'" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center">Directions in Google Maps</a>':'')
++(!j.start?'<button class="btn p" id="jStart">Start job</button>':!j.finish?'<button class="btn p" id="jFinish">Finish job</button>':'')+'</div>';
+h+='<div class="panel"><h3>Time log</h3><p>Started: '+(j.start?esc(fmtW(j.start))+(j.startBy?' by '+esc(j.startBy):''):'not yet')+'<br>Finished: '+(j.finish?esc(fmtW(j.finish))+(j.finishBy?' by '+esc(j.finishBy):''):'not yet')+(j.start?'<br>Time on job: '+esc(dur(j.start,j.finish)):'')+'</p>'+(j.start?'<button class="btn" id="jUndo">'+(j.finish?'Undo finish':'Undo start')+'</button>':'')+'</div>';
+const ph=j.photos||[];h+='<div class="panel" style="margin-top:16px"><h3>Photos</h3>'+(ph.length?'<div class="thumbs">'+ph.map(f=>'<a href="/_blob/'+esc(f.id)+'" target="_blank" rel="noopener"><img src="/_blob/'+esc(f.id)+'" alt="Job photo"><span class="sm">'+esc(fmtW(f.at))+(f.by?' · '+esc(f.by):'')+'</span></a>').join('')+'</div>':'<p class="sm">No photos yet.</p>')+'<input type="file" id="jPhIn" accept="image/*" multiple hidden><div class="jbig"><button class="btn" id="jPhoto">Take or add a photo</button></div><p class="sm" id="jPhMsg"></p></div>';
+h+='<div class="panel" style="margin-top:16px;border-left:6px solid '+(j.pod?'var(--green)':'var(--amber)')+'"><h3>Proof of '+podWord(j)+'</h3>'+(j.pod?'<p>'+(j.type==='Collection'?'Released':'Received')+' by <b>'+esc(j.pod.name||'')+'</b>'+(j.pod.company?' ('+esc(j.pod.company)+')':'')+'<br>'+esc(fmtW(j.pod.at))+(j.pod.by?' · driver '+esc(j.pod.by):'')+(j.pod.good?'<br>'+(j.type==='Collection'?'Goods collected':'Goods received')+' in good condition':'')+(j.pod.note?'<br>Notes: '+esc(j.pod.note):'')+'</p>'+(j.pod.sig?'<img class="sigimg" src="/_blob/'+esc(j.pod.sig)+'" alt="Signature">':'')+'<div class="jbig"><button class="btn p" id="jPodDl">Download POD</button>'+(admin?'<button class="btn" id="jPodRedo">Redo POD</button>':'')+'</div><p class="sm" id="jPodMsg"></p>':'<p class="sm">Get the '+(j.type==='Collection'?'supplier':'customer')+' to sign on your phone when the goods change hands.</p><div class="jbig"><button class="btn p" id="jPod">Get proof of '+podWord(j)+'</button></div>')+'</div>';
+if((j.files||[]).length)h+='<h3>Sheet</h3><ul>'+j.files.map(f=>'<li><a href="/_blob/'+esc(f.id)+'" target="_blank" rel="noopener">'+esc(f.name)+'</a></li>').join('')+'</ul>';
+if(admin)h+='<div class="row" style="gap:8px;margin-top:16px"><button class="btn" id="jEdit">Edit job</button><button class="btn d" id="jDel">Delete job</button></div>';
+$('#view').innerHTML=h;scrollTo(0,0);const g=x=>$('#'+x);
+const upd=async p=>{const cur=D.jobs.find(x=>x.id===id)||j;const o={...cur,...p};delete o.id;await put('jobs',id,o);jobOpen(id)};
+g('jBack').onclick=()=>{jobView=null;location.hash.slice(1)==='jobsdone'?jobsDone():jobs()};
+if(g('jStart'))g('jStart').onclick=()=>upd({start:new Date().toISOString(),startBy:myName()});
+if(g('jFinish'))g('jFinish').onclick=()=>upd({finish:new Date().toISOString(),finishBy:myName()});
+if(g('jUndo'))g('jUndo').onclick=()=>{if(!armed(g('jUndo'),'Tap again to undo'))return;upd(j.finish?{finish:'',finishBy:''}:{start:'',startBy:''})};
+if(g('jEdit'))g('jEdit').onclick=()=>jobForm(id);
+g('jPhoto').onclick=()=>g('jPhIn').click();
+g('jPhIn').onchange=async()=>{const fs=[...g('jPhIn').files];if(!fs.length)return;if(!assets){g('jPhMsg').textContent='Photos can\'t be saved in this view.';return}const add=[];try{for(const f of fs){g('jPhMsg').textContent='Saving '+(add.length+1)+' of '+fs.length+'…';const r=await assets.upload(f,{type:f.type||typeOf(f)});FILES[r.id]=f;add.push({id:r.id,name:f.name,type:r.contentType||f.type,at:new Date().toISOString(),by:myName()})}}catch(x){g('jPhMsg').textContent='Could not save the photo: '+(x&&x.message||x)}if(add.length){const cur=D.jobs.find(x=>x.id===id)||j;await upd({photos:[...(cur.photos||[]),...add]})}};
+if(g('jPod'))g('jPod').onclick=()=>podForm(id);if(g('jPodRedo'))g('jPodRedo').onclick=()=>{if(!armed(g('jPodRedo'),'Tap again to redo'))return;podForm(id)};
+if(g('jPodDl'))g('jPodDl').onclick=()=>podDownload(id,g('jPodDl'));
+if(g('jDel'))g('jDel').onclick=async()=>{if(!armed(g('jDel'),'Tap again to delete'))return;jobView=null;await del('jobs',id);jobs()}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.jopen)return jobOpen(b.dataset.jopen);if(b.dataset.jact)return jAct(b.dataset.jact,b.dataset.jid,b);if(b.id==='jobsBtn'){jobView=null;if(location.hash.slice(1)==='jobs')jobs();else location.hash='jobs';scrollTo(0,0);return}if(b.id==='jobNew')return jobForm(null,true);if(b.id==='jobBlank')return jobForm(null)});
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!=='jobs')jobView=null});
+
+const podWord=j=>j&&j.type==='Collection'?'collection':'delivery';
+function podForm(id){const j=D.jobs.find(x=>x.id===id);if(!j)return;jobView=id;
+let h='<p><button class="btn" id="pBack">Back to the job</button></p><h2>Proof of '+podWord(j)+'</h2><p>'+esc((j.company||'')+(j.ref?' · Job '+j.ref:'')+(j.po?' · PO '+j.po:''))+'</p>'
++'<div class="grid"><label>'+(j.type==='Collection'?'Released by (name)':'Received by (name)')+'<input id="pName" autocomplete="off" value="'+esc(j.contact||'')+'"></label><label>Their company (optional)<input id="pCo" value="'+esc(j.company||'')+'"></label></div>'
++'<label style="display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:600"><input type="checkbox" id="pGood" style="width:24px;height:24px" checked> Goods '+(j.type==='Collection'?'collected':'received')+' in good condition</label>'
++'<label style="display:block">Notes (optional)<textarea id="pNote" rows="2" placeholder="For example: 2 pallets, left in the garage"></textarea></label>'
++'<div style="margin-top:12px;font-weight:600">Signature</div><p class="sm" style="margin:2px 0 6px">Hand the phone over and sign with a finger.</p><canvas id="pSig" class="sigpad"></canvas><div class="row" style="gap:8px;margin-top:6px"><button class="btn" id="pClear">Clear signature</button></div>'
++'<p class="sm">The date and time are logged when you tap Save.</p><div class="jbig"><button class="btn p" id="pSave">Save proof of '+podWord(j)+'</button></div><p id="pErr" style="color:var(--red)"></p>';
+$('#view').innerHTML=h;scrollTo(0,0);const g=x=>$('#'+x),cv=g('pSig');let ctx=null,drawn=false,down=false;
+try{const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;cv.width=Math.max(300,r.width||600)*dpr;cv.height=200*dpr;ctx=cv.getContext('2d');if(ctx){ctx.scale(dpr,dpr);ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111'}}catch(e){ctx=null}
+const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{if(!ctx)return;e.preventDefault();down=true;try{cv.setPointerCapture(e.pointerId)}catch(x){}const[x,y]=pt(e);ctx.beginPath();ctx.moveTo(x,y)});
+cv.addEventListener('pointermove',e=>{if(!down||!ctx)return;e.preventDefault();const[x,y]=pt(e);ctx.lineTo(x,y);ctx.stroke();drawn=true});
+const up=()=>{down=false};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+g('pClear').onclick=()=>{if(ctx){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.restore()}drawn=false};
+g('pBack').onclick=()=>jobOpen(id);
+g('pSave').onclick=async()=>{const name=g('pName').value.trim();if(!name){g('pErr').textContent='Add the name of the person signing.';return}if(ctx&&!drawn){g('pErr').textContent='Get a signature first.';return}
+g('pSave').disabled=true;g('pErr').textContent='';let sig='';
+try{if(ctx&&drawn&&assets){const bl=await new Promise(r=>cv.toBlob(r,'image/png'));if(bl){const f=new File([bl],'signature.png',{type:'image/png'});const r=await assets.upload(f,{type:'image/png'});FILES[r.id]=f;sig=r.id}}
+const cur=D.jobs.find(x=>x.id===id)||j;const o={...cur,pod:{name,company:g('pCo').value.trim(),good:g('pGood').checked,note:g('pNote').value.trim(),sig,at:new Date().toISOString(),by:myName()}};if(!o.start){o.start=o.pod.at;o.startBy=o.pod.by}if(!o.finish){o.finish=o.pod.at;o.finishBy=o.pod.by}delete o.id;await put('jobs',id,o);jobOpen(id)}catch(x){g('pSave').disabled=false;g('pErr').textContent='Could not save: '+(x&&x.message||x)}}}
+async function blobData(bid){try{const b=FILES[bid]||await (await fetch('/_blob/'+bid)).blob();return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)})}catch(e){return''}}
+async function podDownload(id,btn){const j=D.jobs.find(x=>x.id===id);if(!j||!j.pod)return;const dl=await getDl();const msg=$('#jPodMsg');if(!dl){msg.textContent='Downloads are not available in this view.';return}
+btn.disabled=true;msg.textContent='Making the POD…';const P0=j.pod,sig=P0.sig?await blobData(P0.sig):'';const photos=[];for(const f of (j.photos||[]).slice(0,8)){const d=await blobData(f.id);if(d&&/^data:image\//.test(d))photos.push({d,f})}
+const row=(a,b)=>b?'<tr><td style="border:1px solid #999;padding:6px;width:34%;font-weight:700">'+a+'</td><td style="border:1px solid #999;padding:6px">'+esc(b)+'</td></tr>':'';
+const doc='<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proof of '+podWord(j)+'</title><style>@page{size:A4;margin:1.5cm}body{margin:20px;max-width:800px;font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#000}table{width:100%;border-collapse:collapse;margin-bottom:12px}img{max-width:100%}.ph{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ph img{width:100%;border:1px solid #999}@media print{.np{display:none}}</style></head><body><p class="np" style="color:#555">To print: open this file and press Ctrl+P (or Cmd+P on a Mac).</p>'
++'<div style="border-left:4px solid rgb(190,69,73);padding-left:10px;margin-bottom:10px"><div style="font-size:24px;font-weight:700">complete<span style="color:rgb(190,69,73)">.</span></div><div style="font-size:10px;color:#555">construction · interiors · shopfitting · joinery</div></div>'
++'<h1 style="font-size:22px;margin:8px 0">Proof of '+podWord(j)+'</h1><table>'+row('Job / site ref',j.ref)+row('PO number',j.po)+row(j.type==='Collection'?'Collected from':'Delivered to',[j.company,j.address].filter(Boolean).join(', '))+row('What',j.items)+row('Vehicle',j.vehicle?vName(j.vehicle):'')+row('Driver',P0.by||j.driver)+row('Date and time',fmtW(P0.at))+row(j.type==='Collection'?'Released by':'Received by',P0.name+(P0.company?' ('+P0.company+')':''))+row('Condition',P0.good?'Goods '+(j.type==='Collection'?'collected':'received')+' in good condition':'Not confirmed as good condition')+row('Notes',P0.note)+'</table>'
++(sig?'<div style="font-weight:700">Signature</div><img src="'+sig+'" alt="Signature" style="max-height:140px;border-bottom:1px solid #000">':'')
++(photos.length?'<h2 style="font-size:16px;margin-top:18px">Photos</h2><div class="ph">'+photos.map(p=>'<div><img src="'+p.d+'" alt="Job photo"><div style="color:#555">'+esc(fmtW(p.f.at))+'</div></div>').join('')+'</div>':'')+'</body></html>';
+try{await dl.save({filename:('POD '+(j.ref||j.company||'job')+' '+(P0.at||'').slice(0,10)).replace(/[\\/:*?"<>|]/g,'-')+'.html',data:doc});msg.textContent='Saved.'}catch(e){msg.textContent=e&&e.code==='declined'?'':'The POD could not be saved'+(e&&e.message?': '+e.message:'.')}btn.disabled=false}
+
+function note(t){$('#note').textContent=t;$('#note').style.display=t?'block':'none'}
+function startLocal(msg){mode='local';local(false);note(msg);render()}
+render();
+const timer=setTimeout(()=>{if(mode!=='db')startLocal('Shared storage did not answer, so entries are being kept in this browser only for now. Reload to try again.')},10000);
+if(window.claude){window.claude.use('sample').then(x=>{sample=x;if(x){$('#scanBtn').hidden=false;if(!editing)render()}}).catch(()=>{});
+window.claude.use('assets').then(x=>{assets=x}).catch(()=>{});
+window.claude.use('mcp').then(x=>{mcp=x;mcpOk=!!x}).catch(()=>{})}
+(async()=>{try{
+const c=window.claude&&await window.claude.use('db');
+if(!c){clearTimeout(timer);return startLocal('Shared storage is not available in this view, so entries are kept in this browser only.')}
+db=c;mode='db';let first=true;
+try{usr=await window.claude.use('user');if(usr){me=await usr.me();admin=!!me.canEdit;
+if(me.id){const ref=db.doc('members/'+me.id),sn=await ref.get(),t=today(),d=sn.exists?sn.data():null;
+if(!d||d.lastSeen!==t)await ref.set({...(d||{}),firstSeen:(d&&d.firstSeen)||t,lastSeen:t});await gate()}}}catch(x){$('#lock').style.display='none'}
+db.doc('settings/welcome').onSnapshot(s=>{U.tmpl=s.exists?s.data():null},()=>{});
+for(const k of['members','access','invites'])db.collection(k).onSnapshot(s=>{U[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(me&&me.id)myAccess=U.access.find(a=>a.id===me.id)||null;
+if(k==='members')resolve();else if(!editing)render()},()=>{});
+for(const k of Object.keys(D))db.collection(k).onSnapshot(s=>{if(first){clearTimeout(timer);note('');first=false}
+D[k]=s.docs.map(d=>({...d.data(),id:d.id}));if(!editing)render();if(s.docs.some(d=>d.data().by&&!P[d.data().by]))resolve();else{const h=location.hash.slice(1)||'home';if(h==='dash'||h==='home'||h===k)render()}},
+err=>{clearTimeout(timer);note('Could not load '+(S[k]?S[k].title:k).toLowerCase()+': '+(err&&err.message||err))});
+}catch(x){clearTimeout(timer);startLocal('Shared storage failed to start, so entries are kept in this browser only.')}})();
+}
+</script>
+</body>
+</html>

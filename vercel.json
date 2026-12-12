@@ -1,0 +1,15 @@
+{
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/_blob/:id", "destination": "/api/blob?id=:id" }],
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
+      { "key": "X-Frame-Options", "value": "DENY" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "same-origin" },
+      { "key": "Permissions-Policy", "value": "camera=(self), geolocation=(self), microphone=()" },
+      { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://cdnjs.cloudflare.com; worker-src 'self' blob: https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh https://cdnjs.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" }
+    ]
+  }]
+}
