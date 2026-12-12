@@ -1,6 +1,6 @@
 // Checks the caller's Supabase sign-in and that their email is approved.
 const URL_ = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const ANON = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const ANON = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 function tokenFrom(req) {
   const h = req.headers.authorization || '';
   if (/^Bearer\s+/i.test(h)) return h.replace(/^Bearer\s+/i, '').trim();
