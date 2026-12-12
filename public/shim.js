@@ -28,19 +28,19 @@
       if (!document.getElementById('fw-css')) { const s = document.createElement('style'); s.id = 'fw-css'; s.textContent = css; document.head.appendChild(s); }
       const el = document.createElement('div'); el.id = 'fw-login';
       const step1 = () => {
-        el.innerHTML = '<div class="box"><div class="brand">complete<span>.</span></div><h1>Fleet manager</h1><p>Sign in with your work email. We\'ll email you a sign-in link.</p>' +
+        el.innerHTML = '<div class="box"><div class="brand">complete<span>.</span></div><h1>Fleet manager</h1><p>Sign in with your work email. We\'ll email you a 6-digit sign-in code.</p>' +
           (msg ? '<p class="err">' + msg + '</p>' : '') +
           '<form id="fw1"><label for="fwE">Work email</label><input id="fwE" type="email" autocomplete="email" inputmode="email" required>' +
-          '<button type="submit">Email me a sign-in link</button><p class="err" id="fwErr"></p></form></div>';
+          '<button type="submit">Email me a code</button><p class="err" id="fwErr"></p></form></div>';
         el.querySelector('#fw1').onsubmit = async e => {
           e.preventDefault(); const em = el.querySelector('#fwE').value.trim().toLowerCase(); const b = el.querySelector('button'); b.disabled = true; b.textContent = 'Sending…';
           const { error } = await c.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
-          if (error) { b.disabled = false; b.textContent = 'Email me a sign-in link'; el.querySelector('#fwErr').textContent = error.message; return; }
+          if (error) { b.disabled = false; b.textContent = 'Email me a code'; el.querySelector('#fwErr').textContent = error.message; return; }
           step2(em);
         };
       };
       const step2 = em => {
-        el.innerHTML = '<div class="box"><h1>Check your email</h1><p>We sent a sign-in email to <b></b>. Tap the link in it on this device. If the email shows a code, type it below.</p>' +
+        el.innerHTML = '<div class="box"><h1>Check your email</h1><p>We sent a 6-digit code to <b></b>. Type it below to sign in.</p>' +
           '<form id="fw2"><label for="fwC">Sign-in code</label><input id="fwC" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" required>' +
           '<button type="submit">Sign in</button><button type="button" class="sec" id="fwBack">Use a different email</button><p class="err" id="fwErr"></p></form></div>';
         el.querySelector('b').textContent = em;
