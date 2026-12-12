@@ -15,7 +15,7 @@
   function sb() {
     if (!sbP && window.__fleetTestClient) sbP = Promise.resolve(window.__fleetTestClient);
     if (!sbP) sbP = Promise.all([cfg(), import('https://esm.sh/@supabase/supabase-js@' + SB_VER)]).then(([c, m]) =>
-      m.createClient(c.url, c.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' } }));
+      m.createClient(c.url, c.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' } }));
     return sbP;
   }
   function setCookie(tok) {
