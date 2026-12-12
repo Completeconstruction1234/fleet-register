@@ -1,4 +1,4 @@
-// Fleet register website: gives the app the same window.claude features it has inside Claude,
+// Fleet manager website: gives the app the same window.claude features it has inside Claude,
 // backed by Supabase (sign-in, database, live updates, private file storage) and the site's own API.
 (function () {
   'use strict';
@@ -28,7 +28,7 @@
       if (!document.getElementById('fw-css')) { const s = document.createElement('style'); s.id = 'fw-css'; s.textContent = css; document.head.appendChild(s); }
       const el = document.createElement('div'); el.id = 'fw-login';
       const step1 = () => {
-        el.innerHTML = '<div class="box"><div class="brand">complete<span>.</span></div><h1>Fleet register</h1><p>Sign in with your work email. We\'ll email you a sign-in link.</p>' +
+        el.innerHTML = '<div class="box"><div class="brand">complete<span>.</span></div><h1>Fleet manager</h1><p>Sign in with your work email. We\'ll email you a sign-in link.</p>' +
           (msg ? '<p class="err">' + msg + '</p>' : '') +
           '<form id="fw1"><label for="fwE">Work email</label><input id="fwE" type="email" autocomplete="email" inputmode="email" required>' +
           '<button type="submit">Email me a sign-in link</button><p class="err" id="fwErr"></p></form></div>';
@@ -68,7 +68,7 @@
         const [a, ad] = await Promise.all([c.rpc('fleet_allowed'), c.rpc('fleet_admin')]);
         allowed = !!a.data; isAdmin = !!ad.data;
         if (allowed) break;
-        await c.auth.signOut(); session = null; msg = 'That email isn\'t approved for the Fleet register yet. Ask Brent to add you.';
+        await c.auth.signOut(); session = null; msg = 'That email isn\'t approved for the Fleet manager yet. Ask Brent to add you.';
       }
       setCookie(session.access_token);
       c.auth.onAuthStateChange((ev, s) => { session = s; setCookie(s && s.access_token); if (ev === 'SIGNED_OUT') location.reload(); });

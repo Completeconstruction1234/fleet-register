@@ -5,7 +5,7 @@ module.exports = async (req, res) => {
   const id = String(req.query.id || '');
   if (!/^[A-Za-z0-9_-]{8,80}$/.test(id)) return res.status(400).send('Bad file id');
   const who = await check(req);
-  if (!who) return res.status(401).send('Sign in to the Fleet register to see this file.');
+  if (!who) return res.status(401).send('Sign in to the Fleet manager to see this file.');
   const r = await fetch(URL_ + '/storage/v1/object/sign/assets/' + id, { method: 'POST', headers: who.headers, body: JSON.stringify({ expiresIn: 300 }) });
   if (!r.ok) return res.status(404).send('File not found');
   const j = await r.json();
