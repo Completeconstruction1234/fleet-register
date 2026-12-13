@@ -693,9 +693,9 @@ const rows=L.map(j=>[fmtW(j.finish),j.type,j.company,j.ref,j.po,j.address,j.driv
 const data='﻿'+[head,...rows].map(r=>r.map(c).join(',')).join('\r\n');
 const nm='Completed jobs '+(jdF.from||'all')+(jdF.to?' to '+jdF.to:'')+'.csv';
 try{const r=await dl.save({filename:nm,data});msg.textContent=r&&r.status==='saved'?'Saved '+nm:'Download cancelled.'}catch(x){msg.textContent='Could not download: '+(x&&x.message||x)}}
-const DEPOT='Complete Joinery, 42 Richard Pearse Drive, Mangere, Auckland 2022';
+const DEPOT='42 Richard Pearse Drive, Mangere, Auckland 2022';
 const jCmp=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||((a.seq!=null?a.seq:999)-(b.seq!=null?b.seq:999))||(a.time||'').localeCompare(b.time||'');
-const jPlace=j=>[j.company&&j.company.replace(/,.*$/,'').replace(/\s*\(.*\)\s*$/,''),j.address].filter(Boolean).join(', ');
+const jPlace=j=>j.address?j.address.replace(/\s*\([^)]*\)/g,''):j.company;
 const runUrl=L=>'https://www.google.com/maps/dir/'+[DEPOT,...L.filter(j=>j.address||j.company).map(jPlace),DEPOT].map(x=>encodeURIComponent(x).replace(/%20/g,'+')).join('/');
 const runNo=(i,L)=>L.length>1&&L.some(j=>j.seq!=null)?'<div class="sm" style="font-weight:700;margin:10px 0 -4px">Stop '+(i+1)+'</div>':'';
 const runBar=(L,d)=>L.length<1?'':'<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">'+(admin&&L.length>1?'<button class="btn" data-runord="'+esc(d)+'">Set the run order</button>':'')+'<a class="btn" href="'+esc(runUrl(L))+'" target="_blank" rel="noopener">Route map in Google Maps</a><button class="btn" data-runsheet="'+esc(d)+'">'+(APP===location.origin?'Print run sheet':'Download run sheet')+'</button></div>';
